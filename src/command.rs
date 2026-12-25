@@ -16,6 +16,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
+use windows::Win32::Foundation::{LPARAM, WPARAM};
+use windows::Win32::UI::WindowsAndMessaging::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
@@ -83,6 +85,12 @@ pub enum Command {
     OpenLink {
         url: String,
     },
+
+    Minimize,
+    Maximize,
+    Restore,
+    Close,
+    ResizeFromTop,
 
     Write,
     Reply {
@@ -342,6 +350,12 @@ impl App {
                 }
             }
 
+            Command::Minimize => self.ask_window(WM_SYSCOMMAND, SC_MINIMIZE),
+            Command::Maximize => self.ask_window(WM_SYSCOMMAND, SC_MAXIMIZE),
+            Command::Restore => self.ask_window(WM_SYSCOMMAND, SC_RESTORE),
+            Command::Close => self.ask_window(WM_CLOSE, 0),
+            Command::ResizeFromTop => shell::resize_from_top(self.window),
+
             Command::Write => self.write(self.new_draft()),
             Command::Reply { id, all } => {
                 if let Some((m, original)) = self.original(id) {
@@ -442,6 +456,12 @@ impl App {
             }
             Command::RemoveAccount { id } => self.remove_account(id),
         }
+    }
+
+    /// Does what the title bar of Windows would do, after this command, when the app is free.
+    fn ask_window(&self, message: u32, what: u32) {
+        let _ =
+            unsafe { PostMessageW(Some(self.window), message, WPARAM(what as usize), LPARAM(0)) };
     }
 
     /// Gives something to do to the thread of an account.

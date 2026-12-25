@@ -16,7 +16,7 @@ body {
   margin: 0;
   height: 100vh;
   display: grid;
-  grid-template: 60px 1fr / 17rem 1fr;
+  grid-template: 40px 56px 1fr / 17rem 1fr;
   background: var(--back);
   color: var(--text);
   font: 1rem/1.45 var(--font), "Yu Gothic UI", "Microsoft YaHei UI", "Malgun Gothic", sans-serif;
@@ -51,9 +51,21 @@ input[type=checkbox] { width: 16px; height: 16px; flex: none; }
 
 /* Top and side */
 
-body > header { grid-column: 1 / 3; z-index: 4; background: var(--glass-back); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
-.brand { width: calc(17rem - 24px); display: flex; align-items: center; gap: 10px; font-size: 1.43rem; font-weight: 600; }
-.brand .icon { width: 30px; height: 30px; }
+#title-bar {
+  grid-column: 1 / 3; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 18px;
+  background: var(--glass-back); app-region: drag;
+}
+/* What is over the title bar takes the clicks, instead of moving the window. */
+:is(#title-bar button, #top-edge, #context, #help) { app-region: no-drag; }
+.brand { flex: 1; display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.brand .icon { width: 22px; height: 22px; }
+#title-bar .round { width: 30px; height: 30px; }
+#title-bar .round .icon { width: 15px; height: 15px; }
+#title-bar .close:hover { background: var(--error); color: var(--paper); }
+[data-maximized] :is(.maximize, #top-edge), body:not([data-maximized]) .restore { display: none; }
+#top-edge { position: fixed; inset: 0 0 auto; z-index: 31; height: 4px; cursor: ns-resize; }
+
+body > header { z-index: 4; background: var(--glass-back); display: flex; align-items: center; gap: 8px; padding: 0 16px 0 0; }
 #search-box { flex: 1; margin-right: auto; }
 .search { max-width: 720px; position: relative; }
 .search > .icon { position: absolute; left: 14px; top: calc(50% - 10px); color: var(--faint); }
@@ -62,7 +74,7 @@ body > header { grid-column: 1 / 3; z-index: 4; background: var(--glass-back); d
 .search .menu { position: absolute; right: 5px; top: calc(50% - 18px); }
 .search .menu > div { right: 0; top: 44px; width: 380px; max-width: 80vw; max-height: 80vh; padding: 8px 20px 18px; }
 
-#sidebar { overflow-y: auto; padding: 4px 10px 16px; background: var(--glass-back); }
+#sidebar { grid-row: 2 / 4; overflow-y: auto; padding: 4px 10px 16px; background: var(--glass-back); }
 #sidebar h2 { margin: 18px 14px 6px; font-size: 0.857rem; color: var(--faint); font-weight: 600; }
 .write {
   display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 15px 22px;
@@ -212,7 +224,7 @@ small { font-size: 0.857rem; font-weight: 400; color: var(--faint); }
 /* Dialogs */
 
 #dialog:empty { display: none; }
-#dialog { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #0006; }
+#dialog { position: fixed; inset: 40px 0 0; z-index: 10; display: grid; place-items: center; background: #0006; }
 .box { width: min(480px, 92vw); max-height: 90vh; overflow-y: auto; padding: 12px 24px 24px; border-radius: 16px; background: var(--paper); }
 .box header { display: flex; align-items: center; justify-content: space-between; margin-right: -10px; }
 .box h1 { font-size: 1.36rem; }

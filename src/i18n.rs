@@ -106,6 +106,9 @@ pub struct Language {
     pub download: &'static str,
     pub save: &'static str,
     pub close: &'static str,
+    pub minimize: &'static str,
+    pub maximize: &'static str,
+    pub restore: &'static str,
     pub remove: &'static str,
     pub remove_question: &'static str,
 
@@ -311,6 +314,9 @@ static ENGLISH: Language = Language {
     download: "Download",
     save: "Save",
     close: "Close",
+    minimize: "Minimize",
+    maximize: "Maximize",
+    restore: "Restore",
     remove: "Remove",
     remove_question: "Remove {} from Eskop? The messages stay on the server.",
 
@@ -514,6 +520,9 @@ static GERMAN: Language = Language {
     download: "Herunterladen",
     save: "Speichern",
     close: "Schließen",
+    minimize: "Minimieren",
+    maximize: "Maximieren",
+    restore: "Wiederherstellen",
     remove: "Entfernen",
     remove_question: "{} aus Eskop entfernen? Die Nachrichten bleiben auf dem Server.",
 
@@ -717,6 +726,9 @@ static SPANISH: Language = Language {
     download: "Descargar",
     save: "Guardar",
     close: "Cerrar",
+    minimize: "Minimizar",
+    maximize: "Maximizar",
+    restore: "Restaurar",
     remove: "Quitar",
     remove_question: "¿Quitar {} de Eskop? Los mensajes siguen en el servidor.",
 
@@ -920,6 +932,9 @@ static FRENCH: Language = Language {
     download: "Télécharger",
     save: "Enregistrer",
     close: "Fermer",
+    minimize: "Réduire",
+    maximize: "Agrandir",
+    restore: "Restaurer",
     remove: "Retirer",
     remove_question: "Retirer {} d'Eskop ? Les messages restent sur le serveur.",
 
@@ -1123,6 +1138,9 @@ static PORTUGUESE: Language = Language {
     download: "Baixar",
     save: "Salvar",
     close: "Fechar",
+    minimize: "Minimizar",
+    maximize: "Maximizar",
+    restore: "Restaurar",
     remove: "Remover",
     remove_question: "Remover {} do Eskop? As mensagens continuam no servidor.",
 
@@ -1326,6 +1344,9 @@ static CHINESE: Language = Language {
     download: "下载",
     save: "保存",
     close: "关闭",
+    minimize: "最小化",
+    maximize: "最大化",
+    restore: "还原",
     remove: "移除",
     remove_question: "要从 Eskop 中移除 {} 吗？邮件仍会保留在服务器上。",
 
@@ -1529,6 +1550,9 @@ static JAPANESE: Language = Language {
     download: "ダウンロード",
     save: "保存",
     close: "閉じる",
+    minimize: "最小化",
+    maximize: "最大化",
+    restore: "元に戻す",
     remove: "削除",
     remove_question: "{} を Eskop から削除しますか? メールはサーバーに残ります。",
 
@@ -1732,6 +1756,9 @@ static KOREAN: Language = Language {
     download: "다운로드",
     save: "저장",
     close: "닫기",
+    minimize: "최소화",
+    maximize: "최대화",
+    restore: "이전 크기로",
     remove: "제거",
     remove_question: "Eskop에서 {} 계정을 제거할까요? 메일은 서버에 남아 있습니다.",
 

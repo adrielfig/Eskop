@@ -404,10 +404,12 @@ fn make_page(window: HWND, shared: Arc<Shared>, folder: &Path) -> wry::Result<We
     let mut context = WebContext::new(Some(folder.into()));
     WebViewBuilder::new_with_web_context(&mut context)
         .with_custom_protocol("eskop".into(), move |_, request| {
-            let view = with_app(|app| app.view.clone()).unwrap_or_default();
+            let (view, is_maximized) =
+                with_app(|app| (app.view.clone(), unsafe { IsZoomed(app.window) }.as_bool()))
+                    .unwrap_or_default();
             let address = request.uri();
             let query = address.query().unwrap_or_default();
-            let response = page::respond(address.path(), query, &shared, &view);
+            let response = page::respond(address.path(), query, &shared, &view, is_maximized);
             let (kind, rules, contents) = response.unwrap_or_default();
             Response::builder()
                 .status(if kind.is_empty() { 404 } else { 200 })
@@ -486,6 +488,23 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
                     app.page = None;
                 }
             });
+        }
+        // The page has a title bar of its own, so the one of Windows leaves its space to it.
+        WM_NCCALCSIZE => unsafe {
+            let area = lp.0 as *mut RECT;
+            let top = (*area).top;
+            DefWindowProcW(window, msg, wp, lp);
+            (*area).top = top;
+            if IsZoomed(window).as_bool() {
+                // The edges of a maximized window are outside the screen.
+                let dpi = GetDpiForWindow(window);
+                (*area).top += GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi)
+                    + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            }
+        },
+        WM_SIZE => {
+            let is_maximized = wp.0 as u32 == SIZE_MAXIMIZED;
+            with_app(|app| app.script(&format!("showMaximized({is_maximized})")));
         }
         WM_GETMINMAXINFO => {
             let scale = unsafe { GetDpiForWindow(window) }.max(96) as i32;

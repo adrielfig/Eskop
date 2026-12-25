@@ -30,4 +30,7 @@
 <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M3.5 6h17M7 12h10M10.5 18h3"/></symbol>
 <symbol id="icon-more" viewBox="0 0 24 24"><path stroke-width="2.6" d="M12 5.5v.1M12 12v.1M12 18.5v.1"/></symbol>
 <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5M7 17.5H3.5v-9h17v9H17M7 14h10v6.5H7z"/></symbol>
+<symbol id="icon-minimize" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="icon-maximize" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+<symbol id="icon-restore" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8.5 4.500H18a1.5 1.5 0 0 1 1.5 1.500v9.5"/></symbol>
 </svg>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Eskop has a title bar of its own, in the colors of the theme.
+
 ## 0.1.1
 
 - The refresh button turns while Eskop looks for messages.

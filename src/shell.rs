@@ -2,13 +2,14 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::{ERROR_SUCCESS, HLOCAL, HWND, LPARAM, LocalFree, POINT};
+use windows::Win32::Foundation::{ERROR_SUCCESS, HLOCAL, HWND, LPARAM, LocalFree, POINT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::NetworkManagement::Dns::*;
 use windows::Win32::Security::Cryptography::*;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Registry::*;
+use windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -270,6 +271,17 @@ pub fn is_dark() -> bool {
         );
     }
     light == 0
+}
+
+/// Goes on with the click that the page received, as if it was on the edge of the window.
+pub fn resize_from_top(window: HWND) {
+    let mut at = POINT::default();
+    unsafe {
+        let _ = GetCursorPos(&mut at);
+        let _ = ReleaseCapture();
+        let place = LPARAM(((at.y << 16) | (at.x & 0xffff)) as isize);
+        let _ = PostMessageW(Some(window), WM_NCLBUTTONDOWN, WPARAM(HTTOP as usize), place);
+    }
 }
 
 pub fn use_dark_title(window: HWND, dark: bool) {

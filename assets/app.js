@@ -60,6 +60,10 @@ function goToTop() {
   byId("list").scrollTop = 0;
 }
 
+function showMaximized(on) {
+  document.body.toggleAttribute("data-maximized", on);
+}
+
 let isRefreshing = false;
 function showRefreshing(on) {
   isRefreshing = on;
@@ -79,6 +83,8 @@ function toast(text) {
 }
 
 // Clicks
+
+byId("top-edge").addEventListener("mousedown", () => send({ do: "resize_from_top" }));
 
 let clickedAt = { x: 0, y: 0 };
 

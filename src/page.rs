@@ -29,13 +29,19 @@ const MESSAGE_RULES: &str = "sandbox allow-same-origin allow-modals; default-src
 pub type Response = (String, String, Vec<u8>);
 
 /// Answers the requests of the window, such as "/message/12".
-pub fn respond(path: &str, query: &str, shared: &Shared, view: &View) -> Option<Response> {
+pub fn respond(
+    path: &str,
+    query: &str,
+    shared: &Shared,
+    view: &View,
+    is_maximized: bool,
+) -> Option<Response> {
     let text = |kind: &str, rules: &str, text: String| {
         Some((format!("{kind}; charset=utf-8"), rules.into(), text.into_bytes()))
     };
     let mut parts = path.trim_matches('/').split('/');
     match (parts.next()?, parts.next(), parts.next()) {
-        ("", ..) => text("text/html", PAGE_RULES, whole(shared, view).into_string()),
+        ("", ..) => text("text/html", PAGE_RULES, whole(shared, view, is_maximized).into_string()),
         ("app.js", ..) => text("text/javascript", PAGE_RULES, SCRIPT.into()),
         ("style.css", ..) => {
             text("text/css", PAGE_RULES, STYLE.to_string() + &theme::style(&shared.config()))
@@ -67,7 +73,7 @@ pub fn respond(path: &str, query: &str, shared: &Shared, view: &View) -> Option<
     }
 }
 
-fn whole(shared: &Shared, view: &View) -> Html {
+fn whole(shared: &Shared, view: &View, is_maximized: bool) -> Html {
     let t = shared.texts();
     html! {
         (DOCTYPE)
@@ -79,15 +85,21 @@ fn whole(shared: &Shared, view: &View) -> Html {
                 link rel="stylesheet" href="/style.css";
                 script src="/app.js" defer {}
             }
-            body {
+            body data-maximized[is_maximized] {
                 (Html::from_already_escaped(ICONS.into()))
-                header {
+                div id="title-bar" {
                     div class="brand" { (icon("eskop")) "Eskop" }
+                    (window_button("minimize", t.minimize, &Command::Minimize))
+                    (window_button("maximize", t.maximize, &Command::Maximize))
+                    (window_button("restore", t.restore, &Command::Restore))
+                    (window_button("close", t.close, &Command::Close))
+                }
+                nav id="sidebar" { (sidebar(shared, view)) }
+                header {
                     div id="search-box" { (search_box(view, t)) }
                     (button("refresh", t.refresh, &Command::Refresh))
                     (button("settings", t.settings, &Command::Settings { section: "general".into() }))
                 }
-                nav id="sidebar" { (sidebar(shared, view)) }
                 main data-split[shared.config().reading_pane] {
                     section id="list" hidden[view.open.is_some()] { (list(shared, view)) }
                     section id="reader" hidden[view.open.is_none()] { (reader(shared, view)) }
@@ -96,8 +108,17 @@ fn whole(shared: &Shared, view: &View) -> Html {
                 div id="dialog" {}
                 div id="context" popover {}
                 div id="toast" role="status" {}
+                div id="top-edge" {}
             }
         }
+    }
+}
+
+/// As in Windows, the Tab key does not stop at them.
+fn window_button(name: &str, text: &str, command: &Command) -> Html {
+    html! {
+        button type="button" class={ "round " (name) } tabindex="-1" title=(text) aria-label=(text)
+            data-command=(json(command)) { (icon(name)) }
     }
 }
 
@@ -1042,7 +1063,7 @@ mod tests {
         let shared = Shared::new(store, Config::default(), PathBuf::new(), HWND::default(), None);
         let mut view = View::default();
         view.open = Some(list(&shared.store, &view.search)[0].latest.id);
-        let page = whole(&shared, &view).into_string();
+        let page = whole(&shared, &view, false).into_string();
         assert_eq!(page.matches("<script").count(), 1);
         assert!(page.matches("&lt;script&gt;").count() >= 2);
     }
@@ -1053,7 +1074,7 @@ mod tests {
         let inbox = store.folder_with(account, Role::Inbox).unwrap().id;
         add(&store, inbox, 1, "a@x", "", "Hi");
         let shared = Shared::new(store, Config::default(), PathBuf::new(), HWND::default(), None);
-        let respond = |path: &str| respond(path, "", &shared, &View::default());
+        let respond = |path: &str| respond(path, "", &shared, &View::default(), false);
         assert!(respond("/message/1").unwrap().1.contains("sandbox"));
         assert!(respond("/part/1/0").is_none());
         assert!(respond("/message/2").is_none() && respond("/other").is_none());
