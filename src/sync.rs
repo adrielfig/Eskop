@@ -280,6 +280,9 @@ fn work(shared: &Shared, account: i64, jobs: Receiver<Job>) {
         if let Err(Error::Connection(_)) = result {
             session = None;
         }
+        if let Job::Sync(folder) = job {
+            shared.send(Event::Synced(folder));
+        }
         let error = result.err().map(|e| e.to_string());
         match (&job, error) {
             (Job::Append { is_draft: true, .. }, error) => {

@@ -45,6 +45,9 @@ input[type=checkbox] { width: 16px; height: 16px; flex: none; }
 .round { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--faint); }
 .round:hover { background: var(--hover); color: var(--text); }
 .round[data-on] { background: var(--current); color: var(--main); }
+.round[aria-busy=true] { color: var(--main); }
+.round[aria-busy=true] svg { animation: turn 0.8s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
 
 /* Top and side */
 

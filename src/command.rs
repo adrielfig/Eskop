@@ -247,8 +247,11 @@ impl App {
             Command::More => self.show_more(),
             Command::Refresh => {
                 for folder in self.view.folders(&self.shared.store) {
-                    self.job(folder.account, Job::Sync(folder.id));
+                    if self.refreshing.insert(folder.id) {
+                        self.job(folder.account, Job::Sync(folder.id));
+                    }
                 }
+                self.show_refreshing();
             }
             Command::Open { id } => self.open_conversation(id),
             Command::Back => self.close_conversation(),
@@ -899,6 +902,8 @@ impl App {
         let question = with(self.shared.texts().remove_question, &account.email);
         if shell::confirm(self.window, &question) {
             self.jobs.remove(&id);
+            self.refreshing.clear();
+            self.show_refreshing();
             oauth::forget(&account.email);
             self.check(self.shared.store.remove_account(id));
             self.view = View::default();

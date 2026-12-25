@@ -27,6 +27,8 @@ pub enum Event {
         account: i64,
         error: Option<String>,
     },
+    /// A folder is in line with the server, or could not be.
+    Synced(i64),
     /// The whole message is in the store.
     Downloaded(i64),
     /// Something the person asked for did not work.

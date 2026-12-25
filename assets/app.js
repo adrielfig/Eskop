@@ -60,6 +60,17 @@ function goToTop() {
   byId("list").scrollTop = 0;
 }
 
+let isRefreshing = false;
+function showRefreshing(on) {
+  isRefreshing = on;
+  if (on) document.querySelector("header [data-command*=refresh]").ariaBusy = "true";
+}
+
+// The icon stops only after a whole turn, so that a quick refresh is seen too.
+document.addEventListener("animationiteration", ({ target }) => {
+  if (!isRefreshing) target.closest("[aria-busy]").ariaBusy = "false";
+});
+
 let toastTimer;
 function toast(text) {
   byId("toast").textContent = text;

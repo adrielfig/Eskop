@@ -27,7 +27,7 @@ use maud::Html;
 use shared::{Event, Shared};
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::num::NonZeroIsize;
 use std::path::{Path, PathBuf};
@@ -157,6 +157,8 @@ struct App {
     shown: HashMap<&'static str, String>,
     /// The threads that work for each account.
     jobs: HashMap<i64, Sender<Job>>,
+    /// The folders that the refresh button is waiting for.
+    refreshing: HashSet<i64>,
     new_account: NewAccount,
     is_writing: bool,
     /// How many messages the open conversation had when it was shown.
@@ -218,6 +220,10 @@ impl App {
         self.update_tray();
     }
 
+    fn show_refreshing(&self) {
+        self.script(&format!("showRefreshing({})", !self.refreshing.is_empty()));
+    }
+
     fn messages_in_reader(&self) -> usize {
         let open = self.view.open.and_then(|id| self.shared.store.message(id));
         open.map_or(0, |m| self.shared.opened_with(&m).len())
@@ -273,6 +279,10 @@ impl App {
                     Some(error) => self.view.errors.insert(account, error),
                     None => self.view.errors.remove(&account),
                 };
+            }
+            Event::Synced(folder) => {
+                self.refreshing.remove(&folder);
+                self.show_refreshing();
             }
             Event::Downloaded(id) => {
                 if self.draft_to_open == Some(id) {
@@ -589,6 +599,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             page: None,
             shown: HashMap::new(),
             jobs: HashMap::new(),
+            refreshing: HashSet::new(),
             new_account: NewAccount::default(),
             is_writing: false,
             messages_shown: 0,
