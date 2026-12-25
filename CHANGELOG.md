@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- Gmail, Outlook, Hotmail and any domain with IMAP and SMTP, in one inbox or one by one.
+- Finds the servers of an address by itself.
+- New messages arrive by themselves, with a notification, also from the system tray.
+- Conversations, stars, folders, archive, spam and trash, and labels with your own names and colors.
+- Search with filters by person, subject, folder, date and more.
+- Quick actions on each message, a menu with the right button, and messages beside the list.
+- Writing with formatting, attachments, drafts, a signature and suggestions of people.
+- Images from the internet stay hidden until you ask for them.
+- Six themes, your own colors, fonts and sizes, and a picture in the background.
+- Shows its version and looks for a newer one when you ask.
+- Window in 8 languages.
+- Programs for x64, x86 and ARM64.

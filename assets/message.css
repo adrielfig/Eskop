@@ -1,0 +1,7 @@
+/* The frame of a message, which has its own colors because most messages expect white. */
+html { background: #fff; color: #1f1f1f; overflow-y: hidden; }
+body { margin: 0; padding: 12px 16px; overflow-wrap: anywhere; }
+img { max-width: 100%; }
+a { color: #1a5fb4; }
+.plain { white-space: pre-wrap; }
+blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid #c8ccd1; }

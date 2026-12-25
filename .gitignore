@@ -1,0 +1,9 @@
+/target
+
+# The program, its settings and the mail, when run from this folder
+/*.exe
+/*.ini
+/*.log
+/*.db
+/*.db-*
+/*.web/
