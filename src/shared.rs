@@ -16,6 +16,7 @@ pub enum Event {
     Changed,
     /// Messages that arrived in an inbox: how many, and the sender and subject of the last.
     NewMail {
+        account: i64,
         count: usize,
         from: String,
         subject: String,

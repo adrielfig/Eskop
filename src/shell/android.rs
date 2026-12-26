@@ -293,8 +293,9 @@ pub struct Tray;
 impl Tray {
     pub fn show(&mut self, _unread: bool, _tip: &str, _choices: [&'static str; 3]) {}
 
-    pub fn balloon(&self, title: &str, text: &str) {
-        tell("announce", &[title, text]);
+    /// `account` is the address that received it, or empty.
+    pub fn balloon(&self, title: &str, text: &str, account: &str) {
+        tell("announce", &[title, text, account]);
     }
 }
 

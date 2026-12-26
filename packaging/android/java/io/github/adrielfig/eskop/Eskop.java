@@ -139,16 +139,17 @@ public final class Eskop extends Application {
         }
     }
 
-    static void announce(String title, String text) {
+    static void announce(String title, String text, String account) {
         Intent intent = new Intent(app, MainActivity.class);
         Notification notification = new Notification.Builder(app, NEW_MAIL)
             .setSmallIcon(R.drawable.owl)
             .setContentTitle(title)
             .setContentText(text)
+            .setSubText(account)
             .setContentIntent(PendingIntent.getActivity(app, 0, intent, PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
             .build();
-        app.getSystemService(NotificationManager.class).notify(1, notification);
+        app.getSystemService(NotificationManager.class).notify(account, 1, notification);
     }
 
     static void keepConnected(String text) {

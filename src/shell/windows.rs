@@ -351,12 +351,13 @@ impl Tray {
         }
     }
 
-    pub fn balloon(&self, title: &str, text: &str) {
+    /// `account` is the address that received it, or empty.
+    pub fn balloon(&self, title: &str, text: &str, account: &str) {
         let mut data = self.data;
         data.uFlags = NIF_INFO;
         data.dwInfoFlags = NIIF_INFO;
         data.szInfoTitle = fixed(title);
-        data.szInfo = fixed(text);
+        data.szInfo = fixed(format!("{text}\n{account}").trim_end());
         unsafe {
             let _ = Shell_NotifyIconW(NIM_MODIFY, &data);
         }

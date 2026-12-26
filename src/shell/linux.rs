@@ -257,9 +257,10 @@ impl Tray {
         }
     }
 
-    pub fn balloon(&self, title: &str, text: &str) {
+    /// `account` is the address that received it, or empty.
+    pub fn balloon(&self, title: &str, text: &str, account: &str) {
         let notification = gio::Notification::new(title);
-        notification.set_body(Some(text));
+        notification.set_body(Some(format!("{text}\n{account}").trim_end()));
         self.app.send_notification(None, &notification);
     }
 }

@@ -400,13 +400,15 @@ impl Tray {
         self.icon.setMenu(Some(&menu));
     }
 
-    pub fn balloon(&self, title: &str, text: &str) {
+    /// `account` is the address that received it, or empty.
+    pub fn balloon(&self, title: &str, text: &str, account: &str) {
         // The Mac ends the programs that ask this without being in an .app folder.
         if NSBundle::mainBundle().bundleIdentifier().is_none() {
             return;
         }
         let content = UNMutableNotificationContent::new();
         content.setTitle(&NSString::from_str(title));
+        content.setSubtitle(&NSString::from_str(account));
         content.setBody(&NSString::from_str(text));
         let id = NSUUID::new().UUIDString();
         let request =

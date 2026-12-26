@@ -242,11 +242,13 @@ impl App {
         let t = self.shared.texts();
         match event {
             Event::Changed => {} // everything is refreshed after the events
-            Event::NewMail { count, from, subject } => {
+            Event::NewMail { account, count, from, subject } => {
                 if self.shared.config().notifications && !self.window.is_in_front() {
+                    let account = self.shared.store.account(account);
+                    let address = account.map(|a| a.email).unwrap_or_default();
                     match count {
-                        1 => self.tray.balloon(&from, &subject),
-                        _ => self.tray.balloon("Eskop", &with(t.new_messages, count)),
+                        1 => self.tray.balloon(&from, &subject, &address),
+                        _ => self.tray.balloon("Eskop", &with(t.new_messages, count), &address),
                     }
                 }
             }
@@ -285,10 +287,10 @@ impl App {
             Event::Update(Ok(None)) => self.toast(t.up_to_date),
             Event::Update(Err(error)) => self.toast(&with(t.failed, error)),
             Event::NewVersion { version, is_installed: true } => {
-                self.tray.balloon("Eskop", &with(t.update_installed, version));
+                self.tray.balloon("Eskop", &with(t.update_installed, version), "");
             }
             Event::NewVersion { version, .. } => {
-                self.tray.balloon("Eskop", &with(t.new_version, version));
+                self.tray.balloon("Eskop", &with(t.new_version, version), "");
             }
             Event::Sent(Ok(())) => {
                 self.close_writing();

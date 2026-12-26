@@ -6,6 +6,7 @@
 - Eskop for Android 11 or newer. It can stay connected in the background, so that messages arrive right away. This is off at first.
 - Eskop for the Mac, not tested yet.
 - New versions are installed by themselves on Windows. The other systems tell when there is one. It can be turned off in the settings.
+- Notifications show which account received the message.
 - In narrow windows, the folders open from the side.
 
 ## 0.1.2

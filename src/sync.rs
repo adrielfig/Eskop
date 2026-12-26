@@ -450,6 +450,7 @@ fn sync(session: &mut Session, shared: &Shared, folder: i64) -> Result<()> {
             let from =
                 if latest.from_name.is_empty() { &latest.from_email } else { &latest.from_name };
             shared.send(Event::NewMail {
+                account: folder.account,
                 count: arrived.len(),
                 from: from.clone(),
                 subject: latest.subject.clone(),
