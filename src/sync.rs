@@ -17,6 +17,7 @@ use std::fmt::{Display, Formatter};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
@@ -192,13 +193,19 @@ fn start_tls(mut socket: &TcpStream) -> Result<()> {
     Err(Error::Connection("STARTTLS".into()))
 }
 
-/// Starts the threads of an account. They end when the account is removed.
+/// Starts the threads of an account. They end when the account is removed, or when what this
+/// returns is gone, because the account was started again with another password.
 pub fn start(shared: &Arc<Shared>, account: i64) -> Sender<Job> {
     let (jobs, received) = channel();
     let for_watching = shared.clone();
     let for_working = shared.clone();
-    std::thread::spawn(move || watch(&for_watching, account));
-    std::thread::spawn(move || work(&for_working, account, received));
+    let is_over = Arc::new(AtomicBool::new(false));
+    let was_replaced = is_over.clone();
+    std::thread::spawn(move || watch(&for_watching, account, &was_replaced));
+    std::thread::spawn(move || {
+        work(&for_working, account, received);
+        is_over.store(true, Ordering::Relaxed);
+    });
     jobs
 }
 
@@ -208,13 +215,16 @@ fn open(shared: &Shared, account: i64) -> Result<Session> {
     connect(&account, &password)
 }
 
-fn watch(shared: &Shared, account: i64) {
+fn watch(shared: &Shared, account: i64, is_over: &AtomicBool) {
     let mut pause = RETRY_AFTER;
-    while shared.store.account(account).is_some() {
+    while !is_over.load(Ordering::Relaxed) {
         let began = Instant::now();
-        let Err(e) = watch_until_it_fails(shared, account) else {
+        let Err(e) = watch_until_it_fails(shared, account, is_over) else {
             return;
         };
+        if is_over.load(Ordering::Relaxed) {
+            return;
+        }
         shared.log(&format!("account {account}: {e}"));
         if began.elapsed() > CHECK_ALL_EVERY {
             pause = RETRY_AFTER; // it was working until now
@@ -226,8 +236,8 @@ fn watch(shared: &Shared, account: i64) {
     }
 }
 
-/// Ends without an error only when the account was removed.
-fn watch_until_it_fails(shared: &Shared, account: i64) -> Result<()> {
+/// Ends without an error only when the account was removed or started again.
+fn watch_until_it_fails(shared: &Shared, account: i64, is_over: &AtomicBool) -> Result<()> {
     let mut session = open(shared, account)?;
     let can_wait = session.capabilities()?.has_str("IDLE");
     list_folders(&mut session, shared, account)?;
@@ -259,7 +269,7 @@ fn watch_until_it_fails(shared: &Shared, account: i64) -> Result<()> {
             } else {
                 std::thread::sleep(left.min(CHECK_INBOX_EVERY));
             }
-            if shared.store.account(account).is_none() {
+            if is_over.load(Ordering::Relaxed) {
                 return Ok(());
             }
         }

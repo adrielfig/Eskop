@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- The password of an account can be changed in its settings, without adding the account again.
+- Signing in again closes the old connection, so messages are not announced twice.
+
 ## 0.2.0
 
 - Eskop for Linux: Ubuntu, Debian, Linux Mint, Fedora and Arch Linux.

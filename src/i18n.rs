@@ -91,7 +91,6 @@ pub struct Language {
     pub notifications: &'static str,
     pub keep_connected: &'static str,
     pub keep_connected_hint: &'static str,
-    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     pub connected: &'static str,
     pub always_show_images: &'static str,
     pub start_with_computer: &'static str,
@@ -163,6 +162,7 @@ pub struct Language {
     pub remove_label_question: &'static str,
     pub edit: &'static str,
     pub edit_account: &'static str,
+    pub change_password: &'static str,
     pub filters: &'static str,
     pub filtered: &'static str,
     pub search_in: &'static str,
@@ -354,7 +354,7 @@ static ENGLISH: Language = Language {
     app_password_problems: [
         "Google does not offer app passwords: the 2-Step Verification is still off or uses only security keys, the account belongs to a company or school, or it has Advanced Protection.",
         "Eskop does not connect: check that you signed in to Google with the same address, and create another app password. Your usual password does not work here.",
-        "It stopped working after a while: Google cancels the app passwords when you change the password of your account. Create another one and add the account again.",
+        "It stopped working after a while: Google cancels the app passwords when you change the password of your account. Create another one and, in the settings, click “Edit” beside the account and then “Change password”.",
     ],
     password: "Password",
     servers: "Servers",
@@ -388,6 +388,7 @@ static ENGLISH: Language = Language {
     remove_label_question: "Remove the label {}? The messages stay where they are.",
     edit: "Edit",
     edit_account: "Edit account",
+    change_password: "Change password",
     filters: "Filters",
     filtered: "Filtered messages",
     search_in: "Search in",
@@ -565,7 +566,7 @@ static GERMAN: Language = Language {
     app_password_problems: [
         "Google bietet keine App-Passwörter an: Die 2-Faktor-Authentifizierung ist noch aus oder nutzt nur Sicherheitsschlüssel, das Konto gehört einer Firma oder Schule, oder es hat die erweiterte Sicherheit.",
         "Eskop verbindet sich nicht: Prüfe, ob du bei Google mit derselben Adresse angemeldet warst, und erstelle ein neues App-Passwort. Dein übliches Passwort funktioniert hier nicht.",
-        "Es geht nach einiger Zeit nicht mehr: Google widerruft die App-Passwörter, wenn du das Passwort deines Kontos änderst. Erstelle ein neues und füge das Konto noch einmal hinzu.",
+        "Es geht nach einiger Zeit nicht mehr: Google widerruft die App-Passwörter, wenn du das Passwort deines Kontos änderst. Erstelle ein neues und klicke in den Einstellungen neben dem Konto auf „Bearbeiten“ und dann auf „Passwort ändern“.",
     ],
     password: "Passwort",
     servers: "Server",
@@ -599,6 +600,7 @@ static GERMAN: Language = Language {
     remove_label_question: "Label {} entfernen? Die Nachrichten bleiben, wo sie sind.",
     edit: "Bearbeiten",
     edit_account: "Konto bearbeiten",
+    change_password: "Passwort ändern",
     filters: "Filter",
     filtered: "Gefilterte Nachrichten",
     search_in: "Suchen in",
@@ -776,7 +778,7 @@ static SPANISH: Language = Language {
     app_password_problems: [
         "Google no ofrece contraseñas de aplicación: la verificación en dos pasos sigue desactivada o usa solo llaves de seguridad, la cuenta es de una empresa o escuela, o tiene la Protección Avanzada.",
         "Eskop no se conecta: comprueba que entraste en Google con la misma dirección y crea otra contraseña de aplicación. Tu contraseña habitual no funciona aquí.",
-        "Dejó de funcionar al cabo de un tiempo: Google anula las contraseñas de aplicación cuando cambias la contraseña de tu cuenta. Crea otra y añade la cuenta de nuevo.",
+        "Dejó de funcionar al cabo de un tiempo: Google anula las contraseñas de aplicación cuando cambias la contraseña de tu cuenta. Crea otra y, en la configuración, haz clic en «Editar» junto a la cuenta y después en «Cambiar la contraseña».",
     ],
     password: "Contraseña",
     servers: "Servidores",
@@ -810,6 +812,7 @@ static SPANISH: Language = Language {
     remove_label_question: "¿Quitar la etiqueta {}? Los mensajes se quedan donde están.",
     edit: "Editar",
     edit_account: "Editar cuenta",
+    change_password: "Cambiar la contraseña",
     filters: "Filtros",
     filtered: "Mensajes filtrados",
     search_in: "Buscar en",
@@ -987,7 +990,7 @@ static FRENCH: Language = Language {
     app_password_problems: [
         "Google ne propose pas de mots de passe d'application : la validation en deux étapes est encore désactivée ou n'utilise que des clés de sécurité, le compte appartient à une entreprise ou à une école, ou il a la Protection Avancée.",
         "Eskop ne se connecte pas : vérifiez que vous étiez connecté à Google avec la même adresse et créez un autre mot de passe d'application. Votre mot de passe habituel ne fonctionne pas ici.",
-        "Cela ne marche plus après un certain temps : Google annule les mots de passe d'application quand vous changez le mot de passe de votre compte. Créez-en un autre et ajoutez de nouveau le compte.",
+        "Cela ne marche plus après un certain temps : Google annule les mots de passe d'application quand vous changez le mot de passe de votre compte. Créez-en un autre puis, dans les paramètres, cliquez sur « Modifier » à côté du compte, et sur « Changer le mot de passe ».",
     ],
     password: "Mot de passe",
     servers: "Serveurs",
@@ -1021,6 +1024,7 @@ static FRENCH: Language = Language {
     remove_label_question: "Supprimer le libellé {} ? Les messages restent où ils sont.",
     edit: "Modifier",
     edit_account: "Modifier le compte",
+    change_password: "Changer le mot de passe",
     filters: "Filtres",
     filtered: "Messages filtrés",
     search_in: "Rechercher dans",
@@ -1198,7 +1202,7 @@ static PORTUGUESE: Language = Language {
     app_password_problems: [
         "O Google não oferece senhas de app: a verificação em duas etapas ainda está desativada ou usa só chaves de segurança, a conta é de uma empresa ou escola, ou tem a Proteção Avançada.",
         "O Eskop não conecta: confira se você entrou no Google com o mesmo endereço e crie outra senha de app. A sua senha normal não funciona aqui.",
-        "Parou de funcionar depois de um tempo: o Google cancela as senhas de app quando você muda a senha da sua conta. Crie outra e adicione a conta de novo.",
+        "Parou de funcionar depois de um tempo: o Google cancela as senhas de app quando você muda a senha da sua conta. Crie outra e, nas configurações, clique em “Editar” ao lado da conta e depois em “Trocar a senha”.",
     ],
     password: "Senha",
     servers: "Servidores",
@@ -1232,6 +1236,7 @@ static PORTUGUESE: Language = Language {
     remove_label_question: "Remover o marcador {}? As mensagens continuam onde estão.",
     edit: "Editar",
     edit_account: "Editar conta",
+    change_password: "Trocar a senha",
     filters: "Filtros",
     filtered: "Mensagens filtradas",
     search_in: "Pesquisar em",
@@ -1409,7 +1414,7 @@ static CHINESE: Language = Language {
     app_password_problems: [
         "Google 没有提供应用专用密码：两步验证尚未开启或仅使用安全密钥，账号属于公司或学校，或者已加入高级保护计划。",
         "Eskop 无法连接：请确认您登录 Google 时使用的是同一地址，然后重新创建一个应用专用密码。您的常用密码在这里无效。",
-        "使用一段时间后失效：更改账号密码时，Google 会撤消应用专用密码。请重新创建一个，然后再次添加账号。",
+        "使用一段时间后失效：更改账号密码时，Google 会撤消应用专用密码。请重新创建一个，然后在设置中点击账号旁的“编辑”，再点击“更改密码”。",
     ],
     password: "密码",
     servers: "服务器",
@@ -1443,6 +1448,7 @@ static CHINESE: Language = Language {
     remove_label_question: "要移除标签“{}”吗？邮件会留在原处。",
     edit: "编辑",
     edit_account: "编辑账号",
+    change_password: "更改密码",
     filters: "筛选",
     filtered: "筛选出的邮件",
     search_in: "搜索范围",
@@ -1620,7 +1626,7 @@ static JAPANESE: Language = Language {
     app_password_problems: [
         "アプリ パスワードを作れない: 2 段階認証プロセスがオフのままか、セキュリティ キーだけを使っています。または、会社や学校のアカウントか、高度な保護機能が有効なアカウントです。",
         "Eskop が接続できない: 同じアドレスで Google にログインしたかを確認し、アプリ パスワードを作り直してください。普段のパスワードはここでは使えません。",
-        "しばらくして使えなくなった: アカウントのパスワードを変更すると、Google はアプリ パスワードを取り消します。作り直して、アカウントをもう一度追加してください。",
+        "しばらくして使えなくなった: アカウントのパスワードを変更すると、Google はアプリ パスワードを取り消します。作り直して、設定でアカウントの横にある「編集」をクリックし、「パスワードを変更」をクリックしてください。",
     ],
     password: "パスワード",
     servers: "サーバー",
@@ -1654,6 +1660,7 @@ static JAPANESE: Language = Language {
     remove_label_question: "ラベル「{}」を削除しますか？メールはそのまま残ります。",
     edit: "編集",
     edit_account: "アカウントを編集",
+    change_password: "パスワードを変更",
     filters: "絞り込み",
     filtered: "絞り込んだメール",
     search_in: "検索する場所",
@@ -1831,7 +1838,7 @@ static KOREAN: Language = Language {
     app_password_problems: [
         "Google에 앱 비밀번호가 나오지 않음: 2단계 인증이 아직 꺼져 있거나 보안 키만 사용하는 경우, 회사나 학교 계정인 경우, 또는 고급 보호가 설정된 경우입니다.",
         "Eskop이 연결되지 않음: 같은 주소로 Google에 로그인했는지 확인하고 앱 비밀번호를 다시 만드세요. 평소 비밀번호는 여기에서 사용할 수 없습니다.",
-        "한동안 쓰다가 작동하지 않음: 계정 비밀번호를 변경하면 Google이 앱 비밀번호를 취소합니다. 새로 만들어 계정을 다시 추가하세요.",
+        "한동안 쓰다가 작동하지 않음: 계정 비밀번호를 변경하면 Google이 앱 비밀번호를 취소합니다. 새로 만든 다음 설정에서 계정 옆의 ‘편집’을 클릭하고 ‘비밀번호 변경’을 클릭하세요.",
     ],
     password: "비밀번호",
     servers: "서버",
@@ -1865,6 +1872,7 @@ static KOREAN: Language = Language {
     remove_label_question: "{} 라벨을 제거할까요? 메일은 그대로 남습니다.",
     edit: "편집",
     edit_account: "계정 편집",
+    change_password: "비밀번호 변경",
     filters: "필터",
     filtered: "필터링된 메일",
     search_in: "검색 위치",
@@ -1949,6 +1957,9 @@ mod tests {
         for l in LANGUAGES {
             let last = l.app_password_steps[5];
             assert!(last.contains(l.password) && last.contains(l.connect), "{}: {last}", l.code);
+            let stopped = l.app_password_problems[2];
+            let has_names = stopped.contains(l.edit) && stopped.contains(l.change_password);
+            assert!(has_names, "{}: {stopped}", l.code);
         }
     }
 

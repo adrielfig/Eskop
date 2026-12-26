@@ -925,7 +925,16 @@ pub fn edit_account(a: &Account, shared: &Shared) -> Html {
             p { b { (a.email) } }
             (field("text", "name", t.your_name, &a.name))
             (colors(color(&shared.store, &a.email), t))
-            footer { button type="submit" class="main" { (t.save) } }
+            footer {
+                button type="button" data-command=(json(&Command::SignInAgain { id: a.id })) {
+                    (match a.auth {
+                        Auth::Password => t.change_password.into(),
+                        Auth::Google => with(t.sign_in_with, "Google"),
+                        Auth::Microsoft => with(t.sign_in_with, "Microsoft"),
+                    })
+                }
+                button type="submit" class="main" { (t.save) }
+            }
         }
     };
     dialog(t.edit_account, t, content)
@@ -965,14 +974,16 @@ pub fn ask_address(t: &Language) -> Html {
     dialog(t.add_account, t, content)
 }
 
-pub fn wait(text: &str, t: &Language) -> Html {
-    dialog(t.add_account, t, html! { p class="wait" { (text) } })
+pub fn wait(title: &str, text: &str, t: &Language) -> Html {
+    dialog(title, t, html! { p class="wait" { (text) } })
 }
 
 const APP_PASSWORDS: &str = "myaccount.google.com/apppasswords";
 
-/// The last step of adding an account, with what was found about its address.
+/// The last step of adding an account, with what was found about its address. Also changes the
+/// password of one that is already here.
 pub fn sign_in(
+    title: &str,
     new: &NewAccount,
     provider: Option<Auth>,
     error: &str,
@@ -1015,7 +1026,7 @@ pub fn sign_in(
             }
         }
     };
-    dialog(t.add_account, t, content)
+    dialog(title, t, content)
 }
 
 fn link(address: &str) -> Html {

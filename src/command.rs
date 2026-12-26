@@ -152,6 +152,9 @@ pub enum Command {
     EditAccount {
         id: i64,
     },
+    SignInAgain {
+        id: i64,
+    },
     SaveAccount {
         id: i64,
         name: String,
@@ -458,6 +461,20 @@ impl App {
             Command::EditAccount { id } => {
                 if let Some(account) = self.shared.store.account(id) {
                     self.show_dialog(page::edit_account(&account, &self.shared));
+                }
+            }
+            Command::SignInAgain { id } => {
+                if let Some(a) = self.shared.store.account(id) {
+                    self.new_account = NewAccount {
+                        email: a.email,
+                        name: a.name,
+                        user: a.user,
+                        auth: a.auth,
+                        password: String::new(),
+                        imap: a.imap,
+                        smtp: a.smtp,
+                    };
+                    self.ask_to_sign_in("");
                 }
             }
             Command::SaveAccount { id, name, color } => {
@@ -916,7 +933,7 @@ impl App {
             self.toast(&with(t.wrong_address, email));
             return;
         }
-        self.show_dialog(page::wait(t.looking_for_servers, t));
+        self.show_dialog(page::wait(t.add_account, t.looking_for_servers, t));
         self.new_account = NewAccount { email, name: name.trim().into(), ..Default::default() };
         let (shared, email) = (self.shared.clone(), self.new_account.email.clone());
         std::thread::spawn(move || shared.send(Event::Found(account::find(&email))));
@@ -925,9 +942,9 @@ impl App {
     fn connect(&mut self, new: NewAccount) {
         let t = self.shared.texts();
         let text = if new.auth == Auth::Password { t.connecting } else { t.waiting_for_browser };
-        self.show_dialog(page::wait(text, t));
         self.new_account = new.clone();
         self.new_account.password.clear();
+        self.show_dialog(page::wait(self.sign_in_title(), text, t));
         let shared = self.shared.clone();
         std::thread::spawn(move || shared.send(Event::Added(add_account(&shared, new))));
     }

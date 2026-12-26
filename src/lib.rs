@@ -278,9 +278,14 @@ impl App {
                 self.ask_to_sign_in("");
             }
             Event::Added(Ok(account)) => {
+                let is_new = !self.jobs.contains_key(&account);
                 self.start_account(account);
                 self.show_dialog(Html::from_already_escaped(String::new()));
-                self.toast(&with(t.account_added, &self.new_account.email));
+                if is_new {
+                    self.toast(&with(t.account_added, &self.new_account.email));
+                } else {
+                    self.toast(t.connected);
+                }
             }
             Event::Added(Err(error)) => self.ask_to_sign_in(&error),
             Event::Update(Ok(Some(version))) => self.show_dialog(page::new_version(&version, t)),
@@ -315,7 +320,15 @@ impl App {
             _ => None,
         };
         let (config, t) = (self.shared.config(), self.shared.texts());
-        self.show_dialog(page::sign_in(&self.new_account, provider, error, &config, t));
+        let title = self.sign_in_title();
+        self.show_dialog(page::sign_in(title, &self.new_account, provider, error, &config, t));
+    }
+
+    fn sign_in_title(&self) -> &'static str {
+        let t = self.shared.texts();
+        let is_known =
+            self.shared.store.accounts().iter().any(|a| a.email == self.new_account.email);
+        if is_known { t.edit_account } else { t.add_account }
     }
 }
 
