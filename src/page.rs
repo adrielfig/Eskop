@@ -114,7 +114,9 @@ fn whole(shared: &Shared, view: &View, is_maximized: bool) -> Html {
                 }
                 aside id="composer" {}
                 div id="dialog" {}
-                div id="context" popover {}
+                // By itself, the browser would close it when the finger that opened it leaves the screen.
+                div id="context" popover="manual" {}
+                div id="tip" popover="manual" {}
                 div id="toast" role="status" {}
                 div id="top-edge" {}
             }

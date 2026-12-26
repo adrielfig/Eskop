@@ -31,6 +31,7 @@ function show(region, html) {
   if (region === "composer" && html) startWriting();
   if (region === "dialog") place.querySelector("input:not([type=checkbox]), button.main")?.focus();
   if (region === "context") {
+    place.hidePopover();
     place.showPopover();
     place.style.left = `${Math.min(clickedAt.x, innerWidth - place.offsetWidth - 8)}px`;
     place.style.top = `${Math.max(8, Math.min(clickedAt.y, innerHeight - place.offsetHeight - 8))}px`;
@@ -100,10 +101,20 @@ byId("title-bar").addEventListener("dblclick", ({ target }) => {
   send({ do: "maximized" in document.body.dataset ? "restore" : "maximize" });
 });
 
-// On a narrow screen, the places are over the messages, and any click puts them away.
-document.addEventListener("click", ({ target }) => {
-  document.body.toggleAttribute("data-places", Boolean(target.closest("#places")));
-});
+const OPEN_MENU = ".menu[open], #context:popover-open";
+
+// What is open over the messages is put away by a click outside of it, and that click does nothing else.
+document.addEventListener("click", (event) => {
+  const { target } = event;
+  const hasPlaces = "places" in document.body.dataset;
+  const hasMenu = document.querySelector(OPEN_MENU) && !target.closest(".menu, #context");
+  if (hasPlaces ? !target.closest("#sidebar") : hasMenu && target.closest("main")) {
+    event.preventDefault();
+    event.stopPropagation();
+    closeMenus();
+  }
+  document.body.toggleAttribute("data-places", !hasPlaces && Boolean(target.closest("#places")));
+}, true);
 
 /** The back button of the phone. Says if there was something to put away. */
 function goBack() {
@@ -233,6 +244,11 @@ function print(id) {
 
 // The menu of the browser is for text only: it could also reload the page.
 function keepOnlyUsefulMenus(event) {
+  const button = event.target.closest?.("[title]:not([type=submit], iframe)");
+  if (event.pointerType === "touch" && button?.title) {
+    event.preventDefault();
+    return showTip(button);
+  }
   const row = event.target.closest?.(".row");
   if (row) {
     event.preventDefault();
@@ -243,6 +259,21 @@ function keepOnlyUsefulMenus(event) {
   if (!isText && !event.view.getSelection().toString()) event.preventDefault();
 }
 document.addEventListener("contextmenu", keepOnlyUsefulMenus);
+
+/** A finger has no hover, so holding it on a button tells what the button does. */
+function showTip(button) {
+  const tip = byId("tip");
+  tip.textContent = button.title;
+  tip.showPopover();
+  const { left, top, bottom, width } = button.getBoundingClientRect();
+  const { offsetWidth, offsetHeight } = tip;
+  const x = left + (width - offsetWidth) / 2;
+  tip.style.left = `${Math.max(8, Math.min(x, innerWidth - offsetWidth - 8))}px`;
+  tip.style.top = `${top > offsetHeight + 8 ? top - offsetHeight - 6 : bottom + 6}px`;
+  clearTimeout(tip.timer);
+  tip.timer = setTimeout(() => tip.hidePopover(), 2500);
+}
+document.addEventListener("pointerdown", () => byId("tip").hidePopover());
 
 // Writing
 
@@ -365,8 +396,8 @@ function onKey(event) {
   const { key, ctrlKey, altKey, metaKey, target } = event;
   if (ctrlKey && key === "Enter" && target.closest("#composer")) return sendDraft("send");
   if (key === "Escape") {
-    if (document.querySelector(":popover-open")) return; // the browser closes it
-    if (document.querySelector(".menu[open]")) return closeMenus();
+    if (document.querySelector("#help:popover-open")) return; // the browser closes it
+    if (document.querySelector(OPEN_MENU)) return closeMenus();
     if (byId("dialog").innerHTML) document.activeElement.blur(); // saves what was being changed
     if (byId("dialog").innerHTML) return (byId("dialog").innerHTML = "");
     if (byId("suggestions")?.innerHTML) return (byId("suggestions").innerHTML = "");

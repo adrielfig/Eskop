@@ -40,7 +40,7 @@ input[type=checkbox] { width: 16px; height: 16px; flex: none; }
 
 .main { padding: 8px 22px; border-radius: 20px; background: var(--main); color: var(--on-main); font-weight: 600; }
 .main:hover { opacity: 0.9; }
-.link { padding: 0; color: var(--main); }
+.link { padding: 0; color: var(--main); text-align: left; }
 .link:hover { text-decoration: underline; }
 .round { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--faint); }
 .round:hover { background: var(--hover); color: var(--text); }
@@ -109,9 +109,9 @@ main[data-split] #reader { min-width: 0; border-left: 1px solid var(--line); }
 }
 .actions { display: flex; }
 .place-name { font-weight: 600; }
+.tools .end { display: flex; }
 #list .actions, .selecting :is(.place-name, .end) { display: none; }
 #list.selecting .actions { display: flex; }
-.tools .end { display: flex; }
 
 .menu { position: relative; }
 .menu summary { list-style: none; cursor: pointer; }
@@ -120,6 +120,8 @@ main[data-split] #reader { min-width: 0; border-left: 1px solid var(--line); }
   border-radius: 8px; background: var(--paper); color: inherit; box-shadow: 0 4px 18px #0005;
 }
 #context { position: fixed; inset: auto; margin: 0; max-height: 90vh; }
+/* A message is a page of its own, and would keep the clicks that put a menu away. */
+body:is([data-places], :has(.menu[open], #context:popover-open)) iframe { pointer-events: none; }
 #context hr { margin: 6px 0; border: 0; border-top: 1px solid var(--line); }
 :is(.actions .menu, #context) button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 18px; text-align: left; }
 :is(.actions .menu, #context) button:hover { background: var(--hover); }
@@ -265,10 +267,14 @@ form:not(:has([name=domain] option[value=""]:checked)) .own-domain { display: no
 #help { width: min(560px, 92vw); max-height: 90vh; padding: 20px 28px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: inherit; }
 #help::backdrop { background: #0006; }
 #help :is(ol, ul) { margin: 0; padding-left: 22px; }
-#help li { margin: 10px 0; line-height: 1.5; user-select: text; }
+#help li { margin: 10px 0; line-height: 1.5; user-select: text; overflow-wrap: anywhere; }
 .error { color: var(--error); }
 .wait { padding: 24px 0; text-align: center; }
 
+#tip {
+  position: fixed; inset: auto; margin: 0; max-width: 80vw; padding: 6px 12px; border: 0; border-radius: 6px;
+  background: #323437; color: #f2f2f2; font-size: 0.93rem; box-shadow: 0 2px 10px #0006; pointer-events: none;
+}
 #toast:empty { display: none; }
 #toast {
   position: fixed; left: 24px; bottom: 24px; z-index: 20; max-width: min(520px, 80vw); padding: 12px 20px;
@@ -287,6 +293,8 @@ form:not(:has([name=domain] option[value=""]:checked)) .own-domain { display: no
   body { grid-template-columns: 0 1fr; }
   body > header { padding: 0 8px; }
   #places { display: grid; }
+  .search .menu > div { position: fixed; inset: auto 12px auto; width: auto; max-width: 480px; margin: 8px auto 0; }
+  .actions .menu > div { right: 0; }
   #sidebar {
     position: fixed; inset: 40px auto 0 -20rem; z-index: 6; width: 19rem; max-width: 85vw;
     background: var(--back); transition: left 0.15s;
