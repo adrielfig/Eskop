@@ -168,6 +168,7 @@ pub enum Command {
 pub struct NewSettings {
     language: String,
     notifications: bool,
+    keep_connected: bool,
     auto_update: bool,
     remote_images: bool,
     hardware_acceleration: bool,
@@ -837,6 +838,7 @@ impl App {
         }
         let config = Config {
             notifications: new.notifications,
+            keep_connected: new.keep_connected,
             auto_update: new.auto_update,
             remote_images: new.remote_images,
             hardware_acceleration: new.hardware_acceleration,
@@ -864,6 +866,13 @@ impl App {
         };
         let is_other_language = config.language != old.language;
         self.change_config(|c| *c = config.within_limits());
+        #[cfg(target_os = "android")]
+        {
+            shell::keep_connected(&self.shared);
+            if new.keep_connected && !old.keep_connected {
+                shell::ask_to_run_always();
+            }
+        }
         self.restyle();
         if is_other_language {
             self.reload();

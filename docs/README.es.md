@@ -55,7 +55,7 @@ Todo tu correo en una aplicación ligera: Gmail, Outlook, Hotmail y tu propio do
 
 - **Windows:** probado en Windows 10 de 64 bits. La ventana usa WebView2, que viene con Windows 11 y con Windows 10 actualizado. El programa no está firmado, así que Windows puede mostrar una advertencia la primera vez.
 - **Linux:** para PC de 64 bits, probado en contenedores de Ubuntu 22.04, Debian 13, Linux Mint 22, Fedora 45 y Arch Linux. GNOME solo muestra el icono de la bandeja con una extensión; sin ella, abre Eskop otra vez para ver la ventana.
-- **Android:** 11 o posterior, probado en un emulador con Android 17. El teléfono te pide permiso para instalar aplicaciones de fuera de la tienda. Mientras Eskop no está en la pantalla, busca mensajes cada 15 minutos, más o menos.
+- **Android:** 11 o posterior, probado en un emulador con Android 17. El teléfono te pide permiso para instalar aplicaciones de fuera de la tienda. Mientras Eskop no está en la pantalla, busca mensajes cada 15 minutos, más o menos. Para recibirlos al momento, activa **Mantener la conexión en segundo plano** en los ajustes.
 - **Mac:** hecho para macOS 11 o posterior, pero **sin probar**: nunca se ha abierto en un Mac. Si lo pruebas, [cuenta cómo fue](https://github.com/adrielfig/Eskop/issues). La aplicación no está firmada por Apple: la primera vez, permítela en **Ajustes del Sistema → Privacidad y seguridad**.
 
 ## Cuentas de Google y Microsoft
@@ -76,6 +76,7 @@ El **inicio de sesión con Google**, sin contraseña de aplicación, es opcional
 | --- | --- |
 | Idioma | Igual que el sistema |
 | Avisar de los mensajes nuevos | Activado |
+| Mantener la conexión en segundo plano (Android) | Desactivado |
 | Mostrar siempre las imágenes de internet | Desactivado |
 | Instalar las actualizaciones automáticamente | Activado |
 | Iniciar con el ordenador | Desactivado |

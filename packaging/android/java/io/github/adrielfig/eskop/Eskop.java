@@ -16,6 +16,8 @@ import android.net.Uri;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.webkit.MimeTypeMap;
@@ -39,6 +41,9 @@ public final class Eskop extends Application {
 
     /** The window, while there is one. */
     static MainActivity activity;
+
+    /** What the notice of `ConnectedService` says, or empty if the person does not want it. */
+    static String notice = "";
 
     // Answered by Rust, always in the main thread
 
@@ -144,6 +149,33 @@ public final class Eskop extends Application {
             .setAutoCancel(true)
             .build();
         app.getSystemService(NotificationManager.class).notify(1, notification);
+    }
+
+    static void keepConnected(String text) {
+        notice = text;
+        if (text.isEmpty()) app.stopService(new Intent(app, ConnectedService.class));
+        else stayConnected();
+    }
+
+    static void stayConnected() {
+        if (notice.isEmpty() || notice.equals(ConnectedService.shown)) return;
+        try {
+            app.startForegroundService(new Intent(app, ConnectedService.class));
+        } catch (IllegalStateException e) {
+            // Android does not allow it now. The next time that the window opens, it does.
+        }
+    }
+
+    /** Without this permission, Android may stop the service to save battery. */
+    static void askToRunAlways() {
+        PowerManager power = app.getSystemService(PowerManager.class);
+        if (activity == null || power.isIgnoringBatteryOptimizations(app.getPackageName())) return;
+        Uri self = Uri.fromParts("package", app.getPackageName(), null);
+        try {
+            activity.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, self));
+        } catch (android.content.ActivityNotFoundException e) {
+            // this phone does not have the question
+        }
     }
 
     static boolean isDark() {

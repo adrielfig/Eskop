@@ -8,6 +8,8 @@ pub struct Config {
     /// A code from `i18n`, or "auto" to follow Windows.
     pub language: String,
     pub notifications: bool,
+    /// On phones, a service that Android does not stop.
+    pub keep_connected: bool,
     pub auto_update: bool,
     /// Senders can see when and where their images are loaded.
     pub remote_images: bool,
@@ -49,6 +51,7 @@ impl Default for Config {
         Config {
             language: "auto".into(),
             notifications: true,
+            keep_connected: false,
             auto_update: true,
             remote_images: false,
             hardware_acceleration: false,
@@ -89,6 +92,7 @@ impl Config {
             match key.trim() {
                 "language" => c.language = value.into(),
                 "notifications" => c.notifications = value != "0",
+                "keep_connected" => c.keep_connected = value == "1",
                 "auto_update" => c.auto_update = value != "0",
                 "remote_images" => c.remote_images = value == "1",
                 "hardware_acceleration" => c.hardware_acceleration = value == "1",
@@ -138,6 +142,7 @@ impl Config {
         [
             format!("language={}", self.language),
             format!("notifications={}", self.notifications as u8),
+            format!("keep_connected={}", self.keep_connected as u8),
             format!("auto_update={}", self.auto_update as u8),
             format!("remote_images={}", self.remote_images as u8),
             format!("hardware_acceleration={}", self.hardware_acceleration as u8),
@@ -205,6 +210,7 @@ mod tests {
         let c = Config {
             language: "ja".into(),
             notifications: false,
+            keep_connected: true,
             auto_update: false,
             remote_images: true,
             hardware_acceleration: true,

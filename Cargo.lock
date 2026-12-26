@@ -558,6 +558,7 @@ dependencies = [
  "security-framework",
  "serde",
  "serde_json",
+ "socket2",
  "ureq",
  "webkit2gtk",
  "windows",

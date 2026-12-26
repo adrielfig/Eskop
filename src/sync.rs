@@ -130,6 +130,8 @@ impl Write for Stream {
 
 impl SetReadTimeout for Stream {
     fn set_read_timeout(&mut self, timeout: Option<Duration>) -> imap::Result<()> {
+        #[cfg(target_os = "android")]
+        crate::shell::keep_alive(&self.socket);
         Ok(self.socket.set_read_timeout(timeout.or(Some(TIMEOUT)))?)
     }
 }

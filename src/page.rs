@@ -789,6 +789,12 @@ pub fn settings(shared: &Shared, section: &str) -> Html {
             (part("general", t.general, html! {
                 (select("language", t.language, &languages, &c.language))
                 (toggle("notifications", t.notifications, c.notifications))
+                @if IS_PHONE {
+                    label class="toggle" {
+                        input type="checkbox" name="keep_connected" checked[c.keep_connected];
+                        span { (t.keep_connected) br; small { (t.keep_connected_hint) } }
+                    }
+                }
                 (toggle("remote_images", t.always_show_images, c.remote_images))
                 (toggle("auto_update", if update::CAN_INSTALL { t.auto_update } else { t.tell_updates }, c.auto_update))
                 @if !IS_PHONE {

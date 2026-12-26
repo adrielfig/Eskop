@@ -3,7 +3,7 @@
 ## 0.2.0
 
 - Eskop for Linux: Ubuntu, Debian, Linux Mint, Fedora and Arch Linux.
-- Eskop for Android 11 or newer.
+- Eskop for Android 11 or newer. It can stay connected in the background, so that messages arrive right away. This is off at first.
 - Eskop for the Mac, not tested yet.
 - New versions are installed by themselves on Windows. The other systems tell when there is one. It can be turned off in the settings.
 - In narrow windows, the folders open from the side.

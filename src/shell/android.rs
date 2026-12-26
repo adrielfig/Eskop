@@ -16,11 +16,15 @@ use jni::sys::jbyteArray;
 use jni::{JNIEnv, JavaVM};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 /// `Eskop.java`, where everything that is asked for is.
 static JAVA: OnceLock<(JavaVM, GlobalRef)> = OnceLock::new();
+static KEEPS_CONNECTED: AtomicBool = AtomicBool::new(false);
 
 thread_local! {
     /// The last command of the page, and the one that waits for an answer of the person.
@@ -103,11 +107,13 @@ extern "system" fn Java_io_github_adrielfig_eskop_Eskop_start(
     if let Err(e) = crate::open(start, Window, Tray) {
         show_error(&e.to_string());
     }
+    with_app(|app| keep_connected(&app.shared));
 }
 
 #[unsafe(no_mangle)]
 extern "system" fn Java_io_github_adrielfig_eskop_Eskop_openPage(_: JNIEnv, _: JClass) {
     crate::show_window();
+    with_app(|app| keep_connected(&app.shared));
 }
 
 #[unsafe(no_mangle)]
@@ -370,6 +376,28 @@ pub fn mail_server(domain: &str) -> Option<String> {
         Ok((!answer.is_null()).then(|| env.convert_byte_array(JByteArray::from(answer))))
     })?;
     dns::first_mail_server(&answer?.ok()?)
+}
+
+/// Starts or stops the service that keeps the app running, as the person chose.
+pub fn keep_connected(shared: &Shared) {
+    let is_on = shared.config().keep_connected;
+    KEEPS_CONNECTED.store(is_on, Ordering::Relaxed);
+    tell("keepConnected", &[if is_on { shared.texts().connected } else { "" }]);
+}
+
+pub fn ask_to_run_always() {
+    tell("askToRunAlways", &[]);
+}
+
+/// Networks forget a connection that is silent, without telling who waits on it.
+pub fn keep_alive(socket: &TcpStream) {
+    if KEEPS_CONNECTED.load(Ordering::Relaxed) {
+        let signs = socket2::TcpKeepalive::new()
+            .with_time(Duration::from_secs(20))
+            .with_interval(Duration::from_secs(5))
+            .with_retries(3);
+        let _ = socket2::SockRef::from(socket).set_tcp_keepalive(&signs);
+    }
 }
 
 /// Android decides when the app runs.

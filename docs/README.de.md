@@ -55,7 +55,7 @@ Alle deine E-Mails in einer leichten App: Gmail, Outlook, Hotmail und deine eige
 
 - **Windows:** getestet unter Windows 10 mit 64 Bit. Das Fenster nutzt WebView2, das in Windows 11 und in aktuellem Windows 10 enthalten ist. Das Programm ist nicht signiert, daher zeigt Windows beim ersten Start eventuell eine Warnung.
 - **Linux:** für 64-Bit-PCs, getestet in Containern mit Ubuntu 22.04, Debian 13, Linux Mint 22, Fedora 45 und Arch Linux. GNOME zeigt das Symbol im Infobereich nur mit einer Erweiterung; ohne sie öffnest du Eskop erneut, um das Fenster zu sehen.
-- **Android:** 11 oder neuer, getestet in einem Emulator mit Android 17. Das Handy fragt, ob du Apps von außerhalb des Stores installieren willst. Solange Eskop nicht auf dem Bildschirm ist, sucht es etwa alle 15 Minuten nach Nachrichten.
+- **Android:** 11 oder neuer, getestet in einem Emulator mit Android 17. Das Handy fragt, ob du Apps von außerhalb des Stores installieren willst. Solange Eskop nicht auf dem Bildschirm ist, sucht es etwa alle 15 Minuten nach Nachrichten. Damit sie sofort ankommen, schalte in den Einstellungen **Im Hintergrund verbunden bleiben** ein.
 - **Mac:** für macOS 11 oder neuer gemacht, aber **nicht getestet**: Es wurde nie auf einem Mac geöffnet. Wenn du es ausprobierst, [erzähl, wie es lief](https://github.com/adrielfig/Eskop/issues). Die App ist nicht von Apple signiert: Erlaube sie beim ersten Mal unter **Systemeinstellungen → Datenschutz & Sicherheit**.
 
 ## Konten von Google und Microsoft
@@ -76,6 +76,7 @@ Die **Anmeldung bei Google** ohne App-Passwort ist optional. Erstelle unter [con
 | --- | --- |
 | Sprache | Wie das System |
 | Über neue Nachrichten benachrichtigen | An |
+| Im Hintergrund verbunden bleiben (Android) | Aus |
 | Bilder aus dem Internet immer anzeigen | Aus |
 | Updates automatisch installieren | An |
 | Mit dem Computer starten | Aus |

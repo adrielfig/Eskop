@@ -55,7 +55,7 @@ Tous vos e-mails dans une application légère : Gmail, Outlook, Hotmail et votr
 
 - **Windows :** testé sous Windows 10 64 bits. La fenêtre utilise WebView2, fourni avec Windows 11 et avec Windows 10 à jour. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
 - **Linux :** pour les PC 64 bits, testé dans des conteneurs Ubuntu 22.04, Debian 13, Linux Mint 22, Fedora 45 et Arch Linux. GNOME n'affiche l'icône de la zone de notification qu'avec une extension ; sans elle, ouvrez Eskop à nouveau pour voir la fenêtre.
-- **Android :** 11 ou plus récent, testé dans un émulateur avec Android 17. Le téléphone vous demande d'autoriser l'installation d'applications hors de la boutique. Quand Eskop n'est pas à l'écran, il cherche les messages toutes les 15 minutes environ.
+- **Android :** 11 ou plus récent, testé dans un émulateur avec Android 17. Le téléphone vous demande d'autoriser l'installation d'applications hors de la boutique. Quand Eskop n'est pas à l'écran, il cherche les messages toutes les 15 minutes environ. Pour les recevoir aussitôt, activez **Rester connecté en arrière-plan** dans les paramètres.
 - **Mac :** conçu pour macOS 11 ou plus récent, mais **non testé** : il n'a jamais été ouvert sur un Mac. Si vous l'essayez, [racontez comment ça s'est passé](https://github.com/adrielfig/Eskop/issues). L'application n'est pas signée par Apple : la première fois, autorisez-la dans **Réglages Système → Confidentialité et sécurité**.
 
 ## Comptes Google et Microsoft
@@ -76,6 +76,7 @@ La **connexion avec Google**, sans mot de passe d'application, est facultative. 
 | --- | --- |
 | Langue | Comme le système |
 | Signaler les nouveaux messages | Activé |
+| Rester connecté en arrière-plan (Android) | Désactivé |
 | Toujours afficher les images venant d'Internet | Désactivé |
 | Installer les mises à jour automatiquement | Activé |
 | Démarrer avec l'ordinateur | Désactivé |

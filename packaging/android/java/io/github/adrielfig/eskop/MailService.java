@@ -13,6 +13,7 @@ public final class MailService extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters job) {
+        Eskop.stayConnected();
         Eskop.refresh();
         main.postDelayed(() -> jobFinished(job, false), TIME_TO_LOOK);
         return true;

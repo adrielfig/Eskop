@@ -55,7 +55,7 @@ All your email in one light app: Gmail, Outlook, Hotmail and your own domain.
 
 - **Windows:** tested on 64-bit Windows 10. The window uses WebView2, which comes with Windows 11 and with updated Windows 10. The program is not signed, so Windows may show a warning the first time.
 - **Linux:** for 64-bit PCs, tested in containers of Ubuntu 22.04, Debian 13, Linux Mint 22, Fedora 45 and Arch Linux. GNOME only shows the tray icon with an extension; without it, open Eskop again to see the window.
-- **Android:** 11 or newer, tested on an emulator with Android 17. The phone asks you to allow installing apps from outside the store. While Eskop is not on the screen, it looks for messages about every 15 minutes.
+- **Android:** 11 or newer, tested on an emulator with Android 17. The phone asks you to allow installing apps from outside the store. While Eskop is not on the screen, it looks for messages about every 15 minutes. To get them right away, turn on **Stay connected in the background** in the settings.
 - **Mac:** made for macOS 11 or newer, but **not tested**: it was never opened on a Mac. If you try it, [tell how it went](https://github.com/adrielfig/Eskop/issues). The app is not signed by Apple: the first time, allow it in **System Settings → Privacy & Security**.
 
 ## Google and Microsoft accounts
@@ -76,6 +76,7 @@ All your email in one light app: Gmail, Outlook, Hotmail and your own domain.
 | --- | --- |
 | Language | Same as the system |
 | Notify about new messages | On |
+| Stay connected in the background (Android) | Off |
 | Always show images from the internet | Off |
 | Install updates automatically | On |
 | Start with the computer | Off |
