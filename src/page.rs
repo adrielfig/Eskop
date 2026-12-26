@@ -25,6 +25,12 @@ const PAGE_RULES: &str = "default-src 'none'; script-src 'self'; style-src 'self
 const MESSAGE_RULES: &str = "sandbox allow-same-origin allow-modals; default-src 'none'; \
     style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'";
 
+/// It has no window to move, and no place for some of the settings.
+const IS_PHONE: bool = cfg!(target_os = "android");
+
+/// Elsewhere, the system decides.
+const HAS_ACCELERATION_CHOICE: bool = cfg!(any(windows, target_os = "linux"));
+
 /// Type, rules and contents of what the window asks for.
 pub type Response = (String, String, Vec<u8>);
 
@@ -80,12 +86,13 @@ fn whole(shared: &Shared, view: &View, is_maximized: bool) -> Html {
         html lang=(t.code) {
             head {
                 meta charset="utf-8";
+                meta name="viewport" content="width=device-width";
                 title { "Eskop" }
                 link rel="icon" href="data:,";
                 link rel="stylesheet" href="/style.css";
                 script src="/app.js" defer {}
             }
-            body data-maximized[is_maximized] {
+            body data-maximized[is_maximized] data-phone[IS_PHONE] {
                 (Html::from_already_escaped(ICONS.into()))
                 div id="title-bar" {
                     div class="brand" { (icon("eskop")) "Eskop" }
@@ -96,6 +103,7 @@ fn whole(shared: &Shared, view: &View, is_maximized: bool) -> Html {
                 }
                 nav id="sidebar" { (sidebar(shared, view)) }
                 header {
+                    button type="button" class="round" id="places" title=(t.menu) aria-label=(t.menu) { (icon("menu")) }
                     div id="search-box" { (search_box(view, t)) }
                     (button("refresh", t.refresh, &Command::Refresh))
                     (button("settings", t.settings, &Command::Settings { section: "general".into() }))
@@ -445,7 +453,7 @@ pub fn menu(m: &Message, is_in_reader: bool, shared: &Shared) -> Html {
         @if is_in_reader {
             (item("mail", t.mark_unread, Command::Read { ids, seen: false }))
             (item("trash", t.delete_one, Command::DeleteOne { id }))
-            button type="button" data-print=(id) { (icon("print")) (t.print) }
+            @if !IS_PHONE { button type="button" data-print=(id) { (icon("print")) (t.print) } }
         } @else {
             (item("archive", t.to_archive, Command::Archive { ids: ids.clone() }))
             (item("trash", t.delete, Command::Delete { ids: ids.clone() }))
@@ -780,8 +788,13 @@ pub fn settings(shared: &Shared, section: &str) -> Html {
                 (select("language", t.language, &languages, &c.language))
                 (toggle("notifications", t.notifications, c.notifications))
                 (toggle("remote_images", t.always_show_images, c.remote_images))
-                (toggle("start_with_windows", t.start_with_windows, shell::starts_with_windows()))
-                (toggle("hardware_acceleration", t.hardware_acceleration, c.hardware_acceleration))
+                (toggle("auto_update", if update::CAN_INSTALL { t.auto_update } else { t.tell_updates }, c.auto_update))
+                @if !IS_PHONE {
+                    (toggle("start_with_computer", t.start_with_computer, shell::starts_with_computer()))
+                }
+                @if HAS_ACCELERATION_CHOICE {
+                    (toggle("hardware_acceleration", t.hardware_acceleration, c.hardware_acceleration))
+                }
                 label { span { (t.signature) } textarea name="signature" rows="3" { (c.signature) } }
             }))
             (part("appearance", t.appearance, appearance(&c, t)))
@@ -1053,14 +1066,13 @@ mod tests {
     use super::*;
     use crate::store::tests::{add, list, sample};
     use std::path::PathBuf;
-    use windows::Win32::Foundation::HWND;
 
     #[test]
     fn nothing_from_a_message_becomes_part_of_the_page() {
         let (store, account) = sample();
         let inbox = store.folder_with(account, Role::Inbox).unwrap().id;
         add(&store, inbox, 1, "a@x", "", "<script>alert(1)</script>\"'");
-        let shared = Shared::new(store, Config::default(), PathBuf::new(), HWND::default(), None);
+        let shared = Shared::new(store, Config::default(), PathBuf::new(), Box::new(|| ()), None);
         let mut view = View::default();
         view.open = Some(list(&shared.store, &view.search)[0].latest.id);
         let page = whole(&shared, &view, false).into_string();
@@ -1073,7 +1085,7 @@ mod tests {
         let (store, account) = sample();
         let inbox = store.folder_with(account, Role::Inbox).unwrap().id;
         add(&store, inbox, 1, "a@x", "", "Hi");
-        let shared = Shared::new(store, Config::default(), PathBuf::new(), HWND::default(), None);
+        let shared = Shared::new(store, Config::default(), PathBuf::new(), Box::new(|| ()), None);
         let respond = |path: &str| respond(path, "", &shared, &View::default(), false);
         assert!(respond("/message/1").unwrap().1.contains("sandbox"));
         assert!(respond("/part/1/0").is_none());

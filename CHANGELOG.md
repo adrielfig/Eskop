@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Eskop for Linux: Ubuntu, Debian, Linux Mint, Fedora and Arch Linux.
+- Eskop for Android 11 or newer.
+- Eskop for the Mac, not tested yet.
+- New versions are installed by themselves on Windows. The other systems tell when there is one. It can be turned off in the settings.
+- In narrow windows, the folders open from the side.
+
 ## 0.1.2
 
 - Eskop has a title bar of its own, in the colors of the theme.

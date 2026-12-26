@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  windows:
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +26,92 @@ jobs:
       - run: cargo test --locked --target ${{ matrix.target }}
       - run: cargo build --locked --release --target ${{ matrix.target }}
       - run: Copy-Item target/${{ matrix.target }}/release/eskop.exe ${{ matrix.file }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+
+  # The oldest Ubuntu here, so that the program also opens on newer systems.
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev rpm
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - run: packaging/linux/package.sh deb target/release/eskop Eskop-x64.deb
+      - run: packaging/linux/package.sh rpm target/release/eskop Eskop-x64.rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            Eskop-x64.deb
+            Eskop-x64.rpm
+            target/release/eskop
+
+  arch:
+    needs: linux
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+      - run: pacman -Sy --noconfirm fakeroot binutils debugedit
+      # The tool of Arch refuses to run as root.
+      - run: |
+          useradd maker
+          install -d -o maker out
+          runuser -u maker -- packaging/linux/package.sh arch target/release/eskop out/Eskop-x64.pkg.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eskop-x64.pkg.tar.zst
+          path: out/Eskop-x64.pkg.tar.zst
+
+  # The key only lasts for this run: phones do not update an installed Eskop with this package.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: rustup toolchain install stable --profile minimal --target aarch64-linux-android,x86_64-linux-android
+      - run: >
+          keytool -genkeypair -keystore test.jks -storepass android -alias eskop
+          -keyalg RSA -validity 10000 -dname CN=test
+      - run: packaging/android/package.sh Eskop-android.apk
+        env:
+          KEYSTORE: test.jks
+          KEYSTORE_PASSWORD: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eskop-android.apk
+          path: Eskop-android.apk
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { file: Eskop-mac-arm64.dmg, target: aarch64-apple-darwin }
+          - { file: Eskop-mac-x64.dmg, target: x86_64-apple-darwin }
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      - run: cargo test --locked
+        if: matrix.target == 'aarch64-apple-darwin'
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - run: packaging/mac/package.sh target/${{ matrix.target }}/release/eskop ${{ matrix.file }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.file }}

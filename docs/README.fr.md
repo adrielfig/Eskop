@@ -8,11 +8,16 @@ Tous vos e-mails dans une application légère : Gmail, Outlook, Hotmail et votr
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Eskop?color=e0a83a)](https://github.com/adrielfig/Eskop/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
+![Linux](https://img.shields.io/badge/Linux-x64-3b6ea8)
+![Android](https://img.shields.io/badge/Android-11%2B-3b6ea8)
+![Mac](https://img.shields.io/badge/Mac-non%20test%C3%A9-8a8a8a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 
 <img src="../assets/preview/fr.png" width="820" alt="La fenêtre d'Eskop avec la boîte de réception de deux comptes">
+
+<img src="../assets/preview/android-fr.png" width="820" alt="Eskop sur un téléphone Android : la boîte de réception, un message et une réponse">
 
 **[Télécharger](https://github.com/adrielfig/Eskop/releases/latest)**
 
@@ -27,18 +32,31 @@ Tous vos e-mails dans une application légère : Gmail, Outlook, Hotmail et votr
 - **Cherchez comme vous vous en souvenez.** La recherche trouve les mots en majuscules ou en minuscules, avec ou sans accents, même sans Internet, dans les messages déjà présents sur votre PC. Des filtres l'affinent par personne, objet, dossier, date, pièces jointes, non lus et suivis.
 - **Tout sous la main.** Pointez un message pour l'archiver ou le supprimer, ou faites un clic droit pour le reste. Ouvrez les messages à côté de la liste, imprimez-les, enregistrez-les comme fichiers ou voyez l'original.
 - **À votre goût.** Six thèmes ou vos propres couleurs, toute police de votre PC, la taille du texte, de la fenêtre et des éléments, et une image derrière le tout avec l'opacité que vous voulez.
-- **Privé.** Les images venant d'Internet restent masquées jusqu'à votre demande, pour que l'expéditeur ne sache pas ce que vous avez ouvert. Les messages ne peuvent pas exécuter de scripts, Windows chiffre les mots de passe et votre courrier ne passe par aucun autre serveur.
+- **Privé.** Les images venant d'Internet restent masquées jusqu'à votre demande, pour que l'expéditeur ne sache pas ce que vous avez ouvert. Les messages ne peuvent pas exécuter de scripts, le système chiffre les mots de passe et votre courrier ne passe par aucun autre serveur.
 - **Raccourcis clavier.** Les mêmes touches que Gmail : C pour écrire, R pour répondre, E pour archiver, J et K pour se déplacer, / pour chercher.
 - **Léger.** Un seul petit programme, sans installateur. Dans la zone de notification, il libère la fenêtre et ne garde que le nécessaire pour recevoir les messages.
-- **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Eskop suit la langue de Windows ou celle que vous choisissez.
+- **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Eskop suit la langue du système ou celle que vous choisissez.
 
 ## Pour commencer
 
-1. Téléchargez le programme depuis la [dernière version](https://github.com/adrielfig/Eskop/releases/latest) et placez-le dans son propre dossier : `Eskop-x64.exe` pour la plupart des PC, `Eskop-x86.exe` pour Windows 32 bits ou `Eskop-arm64.exe` pour les PC avec un processeur ARM.
+1. Téléchargez le fichier de votre système depuis la [dernière version](https://github.com/adrielfig/Eskop/releases/latest) et installez-le. Sous Windows, il n'y a rien à installer : placez le programme dans son propre dossier.
+
+   | Système | Fichier |
+   | --- | --- |
+   | Windows | `Eskop-x64.exe`, `Eskop-x86.exe` pour Windows 32 bits ou `Eskop-arm64.exe` pour les processeurs ARM |
+   | Ubuntu, Debian, Linux Mint | `Eskop-x64.deb`: `sudo apt install ./Eskop-x64.deb` |
+   | Fedora | `Eskop-x64.rpm`: `sudo dnf install ./Eskop-x64.rpm` |
+   | Arch Linux | `Eskop-x64.pkg.tar.zst`: `sudo pacman -U Eskop-x64.pkg.tar.zst` |
+   | Android | `Eskop-android.apk` |
+   | Mac (non testé) | `Eskop-mac-arm64.dmg`, ou `Eskop-mac-x64.dmg` pour les processeurs Intel |
+
 2. Ouvrez-le, cliquez sur **Ajouter un compte** et saisissez votre adresse.
 3. Saisissez votre mot de passe. Gmail, Outlook et Hotmail ont leurs propres règles : voir ci-dessous.
 
-Conçu pour Windows sur x64, x86 et ARM64, et testé sous Windows 10 64 bits. La fenêtre utilise WebView2, fourni avec Windows 11 et avec Windows 10 à jour. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
+- **Windows :** testé sous Windows 10 64 bits. La fenêtre utilise WebView2, fourni avec Windows 11 et avec Windows 10 à jour. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
+- **Linux :** pour les PC 64 bits, testé dans des conteneurs Ubuntu 22.04, Debian 13, Linux Mint 22, Fedora 45 et Arch Linux. GNOME n'affiche l'icône de la zone de notification qu'avec une extension ; sans elle, ouvrez Eskop à nouveau pour voir la fenêtre.
+- **Android :** 11 ou plus récent, testé dans un émulateur avec Android 17. Le téléphone vous demande d'autoriser l'installation d'applications hors de la boutique. Quand Eskop n'est pas à l'écran, il cherche les messages toutes les 15 minutes environ.
+- **Mac :** conçu pour macOS 11 ou plus récent, mais **non testé** : il n'a jamais été ouvert sur un Mac. Si vous l'essayez, [racontez comment ça s'est passé](https://github.com/adrielfig/Eskop/issues). L'application n'est pas signée par Apple : la première fois, autorisez-la dans **Réglages Système → Confidentialité et sécurité**.
 
 ## Comptes Google et Microsoft
 
@@ -56,13 +74,14 @@ La **connexion avec Google**, sans mot de passe d'application, est facultative. 
 
 | Réglage | Valeur |
 | --- | --- |
-| Langue | Celle de Windows |
+| Langue | Comme le système |
 | Signaler les nouveaux messages | Activé |
 | Toujours afficher les images venant d'Internet | Désactivé |
-| Démarrer avec Windows | Désactivé |
+| Installer les mises à jour automatiquement | Activé |
+| Démarrer avec l'ordinateur | Désactivé |
 | Accélération matérielle | Désactivé |
 | Signature | Aucune |
-| Thème | Celle de Windows |
+| Thème | Comme le système |
 | Police | Celle du thème |
 | Taille du texte | 14 px |
 | Taille de l'interface | 100% |
@@ -74,7 +93,7 @@ La **connexion avec Google**, sans mot de passe d'application, est facultative. 
 | Afficher l'initiale de chaque personne | Désactivé |
 | Ouvrir les messages à côté de la liste | Désactivé |
 
-Les réglages sont conservés dans `eskop.ini` et les messages dans `eskop.db`, à côté du programme. La fenêtre des paramètres affiche votre version et en cherche une plus récente à la demande ; pour mettre à jour, quittez Eskop et remplacez le programme. Pour supprimer Eskop, désactivez **Démarrer avec Windows** et effacez son dossier. Vos messages restent sur les serveurs.
+Les réglages sont conservés dans `eskop.ini` et les messages dans `eskop.db` : à côté du programme sous Windows, dans `~/.local/share/eskop` sous Linux et dans `~/Library/Application Support/Eskop` sur Mac. Eskop cherche lui-même les nouvelles versions. Sous Windows, il les installe et la nouvelle est utilisée à la prochaine ouverture d'Eskop ; sur les autres systèmes, il vous prévient et vous installez le nouveau paquet. Pour supprimer Eskop de Windows, désactivez **Démarrer avec l'ordinateur** et effacez son dossier. Vos messages restent sur les serveurs.
 
 ## Performances
 
@@ -107,6 +126,8 @@ rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
 cargo build --release --target i686-pc-windows-msvc
 cargo build --release --target aarch64-pc-windows-msvc
 ```
+
+Sous Linux, installez `libwebkit2gtk-4.1-dev` (ou le paquet équivalent de votre système) et utilisez les mêmes commandes. Les scripts de [`packaging`](../packaging) créent les paquets pour Linux, Android et Mac, et [`build.yml`](../.github/workflows/build.yml) montre ce dont chacun a besoin.
 
 Le programme est créé dans `target\release\eskop.exe`. Pour ajouter une langue, modifiez [`src/i18n.rs`](../src/i18n.rs) ; le compilateur signale ce qui manque. Pour inclure les codes de Google et Microsoft dans votre copie, définissez `ESKOP_GOOGLE_CLIENT_ID`, `ESKOP_GOOGLE_CLIENT_SECRET` et `ESKOP_MICROSOFT_CLIENT_ID` avant de compiler.
 

@@ -4,13 +4,11 @@ use crate::account::{Account, Auth, Found};
 use crate::config::Config;
 use crate::i18n::{self, Language};
 use crate::store::{Message, Store};
-use crate::{WM_EVENT, oauth, shell};
+use crate::{oauth, shell};
 use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
-use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
 /// What the threads tell the window.
 pub enum Event {
@@ -42,6 +40,11 @@ pub enum Event {
     DraftSaved(Result<(), String>),
     /// The newer version of the app, if there is one.
     Update(Result<Option<String>, String>),
+    /// A newer version was found without being asked for.
+    NewVersion {
+        version: String,
+        is_installed: bool,
+    },
 }
 
 pub struct Shared {
@@ -50,7 +53,7 @@ pub struct Shared {
     /// Where the settings, the messages and the picture are.
     pub folder: PathBuf,
     events: Mutex<Vec<Event>>,
-    window: isize,
+    waker: Box<dyn Fn() + Send + Sync>,
     log: Option<Mutex<File>>,
 }
 
@@ -59,7 +62,7 @@ impl Shared {
         store: Store,
         config: Config,
         folder: PathBuf,
-        window: HWND,
+        waker: Box<dyn Fn() + Send + Sync>,
         log: Option<File>,
     ) -> Self {
         Shared {
@@ -67,7 +70,7 @@ impl Shared {
             config: Mutex::new(config),
             folder,
             events: Mutex::default(),
-            window: window.0 as isize,
+            waker,
             log: log.map(Mutex::new),
         }
     }
@@ -82,8 +85,12 @@ impl Shared {
 
     pub fn send(&self, event: Event) {
         self.events.lock().unwrap().push(event);
-        let window = HWND(self.window as *mut _);
-        let _ = unsafe { PostMessageW(Some(window), WM_EVENT, WPARAM(0), LPARAM(0)) };
+        self.wake();
+    }
+
+    /// Makes the window look at what was asked for and what the threads told.
+    pub fn wake(&self) {
+        (self.waker)();
     }
 
     pub fn take_events(&self) -> Vec<Event> {

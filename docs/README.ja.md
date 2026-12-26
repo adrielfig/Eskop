@@ -8,11 +8,16 @@
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Eskop?color=e0a83a)](https://github.com/adrielfig/Eskop/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
+![Linux](https://img.shields.io/badge/Linux-x64-3b6ea8)
+![Android](https://img.shields.io/badge/Android-11%2B-3b6ea8)
+![Mac](https://img.shields.io/badge/Mac-%E6%9C%AA%E6%A4%9C%E8%A8%BC-8a8a8a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a>
 
 <img src="../assets/preview/ja.png" width="820" alt="2 つのアカウントの受信トレイを表示した Eskop のウィンドウ">
+
+<img src="../assets/preview/android-ja.png" width="820" alt="Android スマートフォンの Eskop：受信トレイ、メッセージ、返信">
 
 **[ダウンロード](https://github.com/adrielfig/Eskop/releases/latest)**
 
@@ -27,18 +32,31 @@
 - **思い出したままに検索。**大文字と小文字やアクセント記号を区別せず、PC に保存済みのメールならインターネットがなくても検索できます。相手、件名、フォルダー、日付、添付ファイル、未読、スターで絞り込めます。
 - **すべてが手元に。**メールにマウスを合わせるとアーカイブや削除ができ、右クリックでその他の操作ができます。一覧の横で開く、印刷する、ファイルとして保存する、元のメールを見ることもできます。
 - **好みに合わせて。**6 つのテーマまたは自分で選ぶ色、PC にある好きなフォント、文字と画面と項目の大きさ、そして好きな不透明度で表示できる背景画像。
-- **プライバシーを守ります。**インターネット上の画像は求めるまで表示されないため、何を開いたかが送信者に伝わりません。メールはスクリプトを実行できず、パスワードは Windows が暗号化し、メールがほかのサーバーを経由することもありません。
+- **プライバシーを守ります。**インターネット上の画像は求めるまで表示されないため、何を開いたかが送信者に伝わりません。メールはスクリプトを実行できず、パスワードは システムが暗号化し、メールがほかのサーバーを経由することもありません。
 - **キーボードショートカット。**Gmail と同じキーです。C で作成、R で返信、E でアーカイブ、J と K で移動、/ で検索。
 - **軽い。**小さなプログラム 1 つだけで、インストーラーは不要です。通知領域ではウィンドウを片付け、受信に必要なものだけを残します。
-- **8 言語。**英語、ドイツ語、スペイン語、フランス語、ポルトガル語、中国語、日本語、韓国語。Windows の言語に従うか、好きな言語を選べます。
+- **8 言語。**英語、ドイツ語、スペイン語、フランス語、ポルトガル語、中国語、日本語、韓国語。システムの言語に従うか、好きな言語を選べます。
 
 ## はじめに
 
-1. [最新リリース](https://github.com/adrielfig/Eskop/releases/latest)からプログラムをダウンロードし、専用のフォルダーに置きます。ほとんどの PC は `Eskop-x64.exe`、32 ビット版 Windows は `Eskop-x86.exe`、ARM プロセッサの PC は `Eskop-arm64.exe` です。
+1. [最新リリース](https://github.com/adrielfig/Eskop/releases/latest)からお使いのシステム用のファイルをダウンロードし、インストールします。Windows ではインストールは不要です。プログラムを専用のフォルダーに置いてください。
+
+   | システム | ファイル |
+   | --- | --- |
+   | Windows | `Eskop-x64.exe`。32 ビット版 Windows は `Eskop-x86.exe`、ARM プロセッサは `Eskop-arm64.exe` |
+   | Ubuntu, Debian, Linux Mint | `Eskop-x64.deb`: `sudo apt install ./Eskop-x64.deb` |
+   | Fedora | `Eskop-x64.rpm`: `sudo dnf install ./Eskop-x64.rpm` |
+   | Arch Linux | `Eskop-x64.pkg.tar.zst`: `sudo pacman -U Eskop-x64.pkg.tar.zst` |
+   | Android | `Eskop-android.apk` |
+   | Mac (未検証) | `Eskop-mac-arm64.dmg`。Intel プロセッサは `Eskop-mac-x64.dmg` |
+
 2. 開いて**アカウントを追加**をクリックし、アドレスを入力します。
 3. パスワードを入力します。Gmail、Outlook、Hotmail には独自の決まりがあります。下記をご覧ください。
 
-x64、x86、ARM64 の Windows 用で、64 ビット版 Windows 10 で動作を確認しています。ウィンドウには、Windows 11 と更新済みの Windows 10 に含まれる WebView2 を使います。署名のないプログラムのため、初回に Windows の警告が出ることがあります。
+- **Windows:** 64 ビット版 Windows 10 で動作を確認しています。ウィンドウには、Windows 11 と更新済みの Windows 10 に含まれる WebView2 を使います。署名のないプログラムのため、初回に Windows の警告が出ることがあります。
+- **Linux:** 64 ビットの PC 用で、Ubuntu 22.04、Debian 13、Linux Mint 22、Fedora 45、Arch Linux のコンテナーで動作を確認しています。GNOME で通知領域のアイコンを表示するには拡張機能が必要です。ない場合は、Eskop をもう一度開くとウィンドウが表示されます。
+- **Android:** 11 以降用で、Android 17 のエミュレーターで動作を確認しています。ストア以外からのアプリのインストールを許可するよう求められます。Eskop が画面に表示されていない間は、約 15 分ごとにメールを確認します。
+- **Mac:** macOS 11 以降用に作られていますが、**未検証**です。Mac で開いたことは一度もありません。試された方は、ぜひ[結果をお知らせください](https://github.com/adrielfig/Eskop/issues)。Apple の署名がないため、初回は**システム設定 → プライバシーとセキュリティ**で許可してください。
 
 ## Google と Microsoft のアカウント
 
@@ -56,13 +74,14 @@ x64、x86、ARM64 の Windows 用で、64 ビット版 Windows 10 で動作を�
 
 | 設定 | 初期値 |
 | --- | --- |
-| 言語 | Windows と同じ |
+| 言語 | システムと同じ |
 | 新着メールを通知する | オン |
 | インターネット上の画像を常に表示する | オフ |
-| Windows と同時に起動する | オフ |
+| 更新を自動でインストールする | オン |
+| パソコンの起動時に開始する | オフ |
 | ハードウェアアクセラレーション | オフ |
 | 署名 | なし |
-| テーマ | Windows と同じ |
+| テーマ | システムと同じ |
 | フォント | テーマのフォント |
 | 文字の大きさ | 14 px |
 | 画面の大きさ | 100% |
@@ -74,7 +93,7 @@ x64、x86、ARM64 の Windows 用で、64 ビット版 Windows 10 で動作を�
 | 相手の頭文字を表示する | オフ |
 | 一覧の横でメールを開く | オフ |
 
-設定は `eskop.ini`、メールは `eskop.db` に、プログラムと同じ場所に保存されます。設定画面には現在のバージョンが表示され、必要なときに新しいバージョンを確認できます。更新するには、Eskop を終了してプログラムを置き換えてください。Eskop を削除するには、**Windows と同時に起動する**をオフにして、フォルダーを削除してください。メールはサーバーに残ります。
+設定は `eskop.ini`、メールは `eskop.db` に保存されます。場所は、Windows ではプログラムと同じ場所、Linux では `~/.local/share/eskop`、Mac では `~/Library/Application Support/Eskop` です。Eskop は新しいバージョンを自動で確認します。Windows では自動でインストールし、次に Eskop を開いたときから使われます。ほかのシステムでは通知するので、新しいパッケージをインストールしてください。Windows から Eskop を削除するには、**パソコンの起動時に開始する**をオフにして、フォルダーを削除してください。メールはサーバーに残ります。
 
 ## ベンチマーク
 
@@ -107,6 +126,8 @@ rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
 cargo build --release --target i686-pc-windows-msvc
 cargo build --release --target aarch64-pc-windows-msvc
 ```
+
+Linux では `libwebkit2gtk-4.1-dev`（またはお使いのシステムの同等のパッケージ）をインストールし、同じコマンドを使います。Linux、Android、Mac のパッケージは [`packaging`](../packaging) のスクリプトで作成します。それぞれに必要なものは [`build.yml`](../.github/workflows/build.yml) にあります。
 
 プログラムは `target\release\eskop.exe` に作成されます。言語を追加するには [`src/i18n.rs`](../src/i18n.rs) を編集してください。足りない部分はコンパイラーが教えてくれます。Google と Microsoft のコードを含めてビルドするには、先に `ESKOP_GOOGLE_CLIENT_ID`、`ESKOP_GOOGLE_CLIENT_SECRET`、`ESKOP_MICROSOFT_CLIENT_ID` を設定してください。
 

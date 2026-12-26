@@ -8,6 +8,7 @@ pub struct Config {
     /// A code from `i18n`, or "auto" to follow Windows.
     pub language: String,
     pub notifications: bool,
+    pub auto_update: bool,
     /// Senders can see when and where their images are loaded.
     pub remote_images: bool,
     /// Draws with the graphics card, which takes about 80 MB more.
@@ -48,6 +49,7 @@ impl Default for Config {
         Config {
             language: "auto".into(),
             notifications: true,
+            auto_update: true,
             remote_images: false,
             hardware_acceleration: false,
             signature: String::new(),
@@ -87,6 +89,7 @@ impl Config {
             match key.trim() {
                 "language" => c.language = value.into(),
                 "notifications" => c.notifications = value != "0",
+                "auto_update" => c.auto_update = value != "0",
                 "remote_images" => c.remote_images = value == "1",
                 "hardware_acceleration" => c.hardware_acceleration = value == "1",
                 "signature" => c.signature = unescape(value),
@@ -135,6 +138,7 @@ impl Config {
         [
             format!("language={}", self.language),
             format!("notifications={}", self.notifications as u8),
+            format!("auto_update={}", self.auto_update as u8),
             format!("remote_images={}", self.remote_images as u8),
             format!("hardware_acceleration={}", self.hardware_acceleration as u8),
             format!("signature={}", escape(&self.signature)),
@@ -201,6 +205,7 @@ mod tests {
         let c = Config {
             language: "ja".into(),
             notifications: false,
+            auto_update: false,
             remote_images: true,
             hardware_acceleration: true,
             signature: "Ana = Souza\nC:\\new\\nice".into(),

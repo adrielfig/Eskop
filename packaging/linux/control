@@ -1,0 +1,10 @@
+Package: eskop
+Version: VERSION
+Architecture: amd64
+Section: mail
+Priority: optional
+Maintainer: adrielfig <186220095+adrielfig@users.noreply.github.com>
+Homepage: https://github.com/adrielfig/Eskop
+Depends: libc6 (>= 2.35), libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, xdg-utils, ca-certificates
+Recommends: gnome-keyring | kwalletmanager
+Description: Light email app for Gmail, Outlook, Hotmail and your own domain

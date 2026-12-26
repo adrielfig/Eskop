@@ -8,11 +8,16 @@
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Eskop?color=e0a83a)](https://github.com/adrielfig/Eskop/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
+![Linux](https://img.shields.io/badge/Linux-x64-3b6ea8)
+![Android](https://img.shields.io/badge/Android-11%2B-3b6ea8)
+![Mac](https://img.shields.io/badge/Mac-%E6%9C%AA%E6%B5%8B%E8%AF%95-8a8a8a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 
 <img src="../assets/preview/zh-CN.png" width="820" alt="Eskop 窗口，显示两个账号的收件箱">
+
+<img src="../assets/preview/android-zh-CN.png" width="820" alt="Android 手机上的 Eskop：收件箱、一封邮件和一条回复">
 
 **[下载](https://github.com/adrielfig/Eskop/releases/latest)**
 
@@ -27,18 +32,31 @@
 - **凭记忆搜索。**不区分大小写和重音符号，没有网络也能搜索已保存在电脑上的邮件。可按联系人、主题、文件夹、日期、附件、未读和星标筛选。
 - **触手可及。**将鼠标指向邮件即可归档或删除，右键点击可查看更多操作。可以在列表旁边打开邮件、打印、另存为文件或查看原始邮件。
 - **随你喜好。**六种主题或自定义颜色，电脑上的任何字体，文字、窗口和项目的大小，以及可调不透明度的背景图片。
-- **保护隐私。**来自互联网的图片默认隐藏，需要时再显示，发件人不会知道你打开了什么。邮件不能运行脚本，密码由 Windows 加密，你的邮件不会经过其他服务器。
+- **保护隐私。**来自互联网的图片默认隐藏，需要时再显示，发件人不会知道你打开了什么。邮件不能运行脚本，密码由系统加密，你的邮件不会经过其他服务器。
 - **键盘快捷键。**与 Gmail 相同的按键：C 写邮件，R 回复，E 归档，J 和 K 移动，/ 搜索。
 - **轻巧。**只有一个小程序，无需安装。在托盘中会释放窗口，只保留接收邮件所需的部分。
-- **8 种语言。**英语、德语、西班牙语、法语、葡萄牙语、中文、日语和韩语。默认跟随 Windows 的语言，也可以自行选择。
+- **8 种语言。**英语、德语、西班牙语、法语、葡萄牙语、中文、日语和韩语。默认跟随系统语言，也可以自行选择。
 
 ## 开始使用
 
-1. 从[最新版本](https://github.com/adrielfig/Eskop/releases/latest)下载程序，放进一个单独的文件夹：大多数电脑用 `Eskop-x64.exe`，32 位 Windows 用 `Eskop-x86.exe`，ARM 处理器的电脑用 `Eskop-arm64.exe`。
+1. 从[最新版本](https://github.com/adrielfig/Eskop/releases/latest)下载适合你系统的文件并安装。Windows 无需安装：把程序放进一个单独的文件夹即可。
+
+   | 系统 | 文件 |
+   | --- | --- |
+   | Windows | `Eskop-x64.exe`；32 位 Windows 用 `Eskop-x86.exe`，ARM 处理器用 `Eskop-arm64.exe` |
+   | Ubuntu, Debian, Linux Mint | `Eskop-x64.deb`: `sudo apt install ./Eskop-x64.deb` |
+   | Fedora | `Eskop-x64.rpm`: `sudo dnf install ./Eskop-x64.rpm` |
+   | Arch Linux | `Eskop-x64.pkg.tar.zst`: `sudo pacman -U Eskop-x64.pkg.tar.zst` |
+   | Android | `Eskop-android.apk` |
+   | Mac (未测试) | `Eskop-mac-arm64.dmg`；Intel 处理器用 `Eskop-mac-x64.dmg` |
+
 2. 打开它，点击**添加账号**，然后输入你的地址。
 3. 输入密码。Gmail、Outlook 和 Hotmail 有各自的规则，请看下文。
 
-适用于 x64、x86 和 ARM64 的 Windows，已在 64 位 Windows 10 上测试。窗口使用 WebView2，Windows 11 和已更新的 Windows 10 都自带该组件。程序没有数字签名，首次打开时 Windows 可能会显示警告。
+- **Windows：**已在 64 位 Windows 10 上测试。窗口使用 WebView2，Windows 11 和已更新的 Windows 10 都自带该组件。程序没有数字签名，首次打开时 Windows 可能会显示警告。
+- **Linux：**适用于 64 位电脑，已在 Ubuntu 22.04、Debian 13、Linux Mint 22、Fedora 45 和 Arch Linux 的容器中测试。GNOME 需要扩展才会显示托盘图标；没有扩展时，再次打开 Eskop 即可看到窗口。
+- **Android：**需要 11 或更高版本，已在 Android 17 模拟器中测试。手机会请你允许安装商店以外的应用。Eskop 不在屏幕上时，大约每 15 分钟检查一次邮件。
+- **Mac：**为 macOS 11 或更高版本制作，但**未经测试**：从未在 Mac 上打开过。如果你试用了，请[告诉我们结果](https://github.com/adrielfig/Eskop/issues)。应用没有 Apple 签名：首次打开时，请在**系统设置 → 隐私与安全性**中允许。
 
 ## Google 和 Microsoft 账号
 
@@ -56,13 +74,14 @@
 
 | 设置 | 默认值 |
 | --- | --- |
-| 语言 | 与 Windows 相同 |
+| 语言 | 与系统相同 |
 | 收到新邮件时通知 | 开启 |
 | 始终显示来自互联网的图片 | 关闭 |
-| 随 Windows 启动 | 关闭 |
+| 自动安装更新 | 开启 |
+| 开机时启动 | 关闭 |
 | 硬件加速 | 关闭 |
 | 签名 | 无 |
-| 主题 | 与 Windows 相同 |
+| 主题 | 与系统相同 |
 | 字体 | 使用主题字体 |
 | 文字大小 | 14 px |
 | 界面大小 | 100% |
@@ -74,7 +93,7 @@
 | 显示每个人的首字母 | 关闭 |
 | 在列表旁边打开邮件 | 关闭 |
 
-设置保存在程序旁边的 `eskop.ini` 中，邮件保存在 `eskop.db` 中。设置窗口会显示当前版本，并可按需检查新版本；更新时，请退出 Eskop 并替换程序。要移除 Eskop，请关闭**随 Windows 启动**，然后删除它的文件夹。你的邮件仍保留在服务器上。
+设置保存在 `eskop.ini` 中，邮件保存在 `eskop.db` 中：Windows 上位于程序旁边，Linux 上位于 `~/.local/share/eskop`，Mac 上位于 `~/Library/Application Support/Eskop`。Eskop 会自动检查新版本。在 Windows 上会直接安装，下次打开 Eskop 时生效；在其他系统上会通知你，由你安装新的软件包。要从 Windows 中移除 Eskop，请关闭**开机时启动**，然后删除它的文件夹。你的邮件仍保留在服务器上。
 
 ## 性能测试
 
@@ -107,6 +126,8 @@ rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
 cargo build --release --target i686-pc-windows-msvc
 cargo build --release --target aarch64-pc-windows-msvc
 ```
+
+在 Linux 上，请安装 `libwebkit2gtk-4.1-dev`（或你的系统中对应的软件包），然后使用相同的命令。[`packaging`](../packaging) 中的脚本用于制作 Linux、Android 和 Mac 的安装包，[`build.yml`](../.github/workflows/build.yml) 列出了各自所需的内容。
 
 程序会生成在 `target\release\eskop.exe`。要添加语言，请编辑 [`src/i18n.rs`](../src/i18n.rs)；编译器会指出缺少的内容。要在你的副本中包含 Google 和 Microsoft 的代码，请在构建前设置 `ESKOP_GOOGLE_CLIENT_ID`、`ESKOP_GOOGLE_CLIENT_SECRET` 和 `ESKOP_MICROSOFT_CLIENT_ID`。
 

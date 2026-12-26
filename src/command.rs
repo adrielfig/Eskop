@@ -16,12 +16,12 @@ use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
-use windows::Win32::Foundation::{LPARAM, WPARAM};
-use windows::Win32::UI::WindowsAndMessaging::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
 pub enum Command {
+    /// The page finished loading.
+    Ready,
     Go {
         account: Option<i64>,
         place: Place,
@@ -90,6 +90,7 @@ pub enum Command {
     Maximize,
     Restore,
     Close,
+    Drag,
     ResizeFromTop,
 
     Write,
@@ -167,9 +168,10 @@ pub enum Command {
 pub struct NewSettings {
     language: String,
     notifications: bool,
+    auto_update: bool,
     remote_images: bool,
     hardware_acceleration: bool,
-    start_with_windows: bool,
+    start_with_computer: bool,
     signature: String,
     google_client_id: String,
     google_client_secret: String,
@@ -350,11 +352,21 @@ impl App {
                 }
             }
 
-            Command::Minimize => self.ask_window(WM_SYSCOMMAND, SC_MINIMIZE),
-            Command::Maximize => self.ask_window(WM_SYSCOMMAND, SC_MAXIMIZE),
-            Command::Restore => self.ask_window(WM_SYSCOMMAND, SC_RESTORE),
-            Command::Close => self.ask_window(WM_CLOSE, 0),
-            Command::ResizeFromTop => shell::resize_from_top(self.window),
+            Command::Minimize => self.window.minimize(),
+            Command::Maximize => self.window.maximize(),
+            Command::Restore => self.window.restore(),
+            Command::Close => self.window.close(),
+            Command::Drag => self.window.drag(),
+            Command::ResizeFromTop => self.window.resize_from_top(),
+
+            Command::Ready => {
+                self.is_ready = true;
+                self.refresh();
+                self.show_refreshing();
+                if std::mem::take(&mut self.write_when_ready) {
+                    self.write(self.new_draft());
+                }
+            }
 
             Command::Write => self.write(self.new_draft()),
             Command::Reply { id, all } => {
@@ -369,7 +381,7 @@ impl App {
             }
             Command::EditDraft { id } => self.edit_draft(id),
             Command::AddFiles => {
-                let files = shell::pick_files(self.window);
+                let files = self.window.pick_files();
                 self.add_files(files);
             }
             Command::Suggest { text } => {
@@ -380,7 +392,7 @@ impl App {
             Command::SaveDraft { draft } => self.save_draft(draft),
             Command::CloseWriting => self.close_writing(),
             Command::Discard { draft } => {
-                if shell::confirm(self.window, t.discard_question) {
+                if self.window.confirm(t.discard_question) {
                     if let Some(m) = draft.and_then(|id| self.shared.store.message(id)) {
                         self.delete_forever(vec![m]);
                     }
@@ -398,7 +410,7 @@ impl App {
             }
             Command::SaveSettings(new) => self.save_settings(new),
             Command::PickBackground => {
-                if let Some(picture) = shell::pick_image(self.window) {
+                if let Some(picture) = self.window.pick_image() {
                     self.set_background(Some(&picture));
                 }
             }
@@ -423,7 +435,7 @@ impl App {
             Command::RemoveLabel { id } => {
                 let labels = self.shared.store.labels();
                 if let Some(label) = labels.iter().find(|l| l.id == id)
-                    && shell::confirm(self.window, &with(t.remove_label_question, &label.name))
+                    && self.window.confirm(&with(t.remove_label_question, &label.name))
                 {
                     self.check(self.shared.store.remove_label(id));
                     self.show_dialog(Html::default());
@@ -456,12 +468,6 @@ impl App {
             }
             Command::RemoveAccount { id } => self.remove_account(id),
         }
-    }
-
-    /// Does what the title bar of Windows would do, after this command, when the app is free.
-    fn ask_window(&self, message: u32, what: u32) {
-        let _ =
-            unsafe { PostMessageW(Some(self.window), message, WPARAM(what as usize), LPARAM(0)) };
     }
 
     /// Gives something to do to the thread of an account.
@@ -578,11 +584,14 @@ impl App {
             !matches!(role, Some(Role::Trash | Role::Drafts))
         };
         let (kept, forever): (Vec<_>, Vec<_>) = messages.into_iter().partition(is_kept);
+        let question = self.shared.texts().delete_question;
+        if !forever.is_empty() && !self.window.confirm(question) {
+            return;
+        }
         if !kept.is_empty() {
             self.move_to_role(kept, Role::Trash);
         }
-        let question = self.shared.texts().delete_question;
-        if !forever.is_empty() && shell::confirm(self.window, question) {
+        if !forever.is_empty() {
             self.delete_forever(forever);
         }
     }
@@ -599,14 +608,12 @@ impl App {
     /// Asks where to, and saves a file that came from a message.
     fn save(&self, name: &str, contents: &[u8]) {
         let t = self.shared.texts();
-        let Some(path) = shell::pick_place_to_save(self.window, name) else {
+        let Some(path) = self.window.pick_place_to_save(name) else {
             return;
         };
         match std::fs::write(&path, contents) {
             Ok(()) => {
-                // Tells Windows that the file came from outside, so that it warns before running it.
-                let mark = format!("{}:Zone.Identifier", path.display());
-                let _ = std::fs::write(mark, "[ZoneTransfer]\r\nZoneId=3\r\n");
+                shell::mark_as_downloaded(&path);
                 self.toast(&with(t.file_saved, path.display()));
             }
             Err(e) => self.toast(&with(t.failed, e)),
@@ -830,6 +837,7 @@ impl App {
         }
         let config = Config {
             notifications: new.notifications,
+            auto_update: new.auto_update,
             remote_images: new.remote_images,
             hardware_acceleration: new.hardware_acceleration,
             signature: new.signature.replace("\r\n", "\n").trim().into(),
@@ -863,15 +871,15 @@ impl App {
             self.refresh();
             self.show_reader();
         }
-        if new.start_with_windows != shell::starts_with_windows()
-            && !shell::set_start_with_windows(new.start_with_windows, &self.exe)
+        if new.start_with_computer != shell::starts_with_computer()
+            && !shell::set_start_with_computer(new.start_with_computer, &self.exe)
         {
             self.toast(t.startup_failed);
         }
     }
 
     /// Keeps a copy of the picture, so that the original can be moved or deleted.
-    fn set_background(&mut self, picture: Option<&Path>) {
+    pub fn set_background(&mut self, picture: Option<&Path>) {
         let folder = &self.shared.folder;
         let mut name = String::new();
         if let Some(picture) = picture {
@@ -920,7 +928,7 @@ impl App {
             return;
         };
         let question = with(self.shared.texts().remove_question, &account.email);
-        if shell::confirm(self.window, &question) {
+        if self.window.confirm(&question) {
             self.jobs.remove(&id);
             self.refreshing.clear();
             self.show_refreshing();

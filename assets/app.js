@@ -86,6 +86,37 @@ function toast(text) {
 
 byId("top-edge").addEventListener("mousedown", () => send({ do: "resize_from_top" }));
 
+// On Windows, the browser itself moves the window, and none of this happens.
+let isHoldingBar = false;
+byId("title-bar").addEventListener("mousedown", ({ button, target }) => {
+  isHoldingBar = !button && !target.closest("button");
+});
+byId("title-bar").addEventListener("mousemove", ({ buttons }) => {
+  if (isHoldingBar && buttons) send({ do: "drag" });
+  isHoldingBar = false;
+});
+byId("title-bar").addEventListener("dblclick", ({ target }) => {
+  if (target.closest("button")) return;
+  send({ do: "maximized" in document.body.dataset ? "restore" : "maximize" });
+});
+
+// On a narrow screen, the places are over the messages, and any click puts them away.
+document.addEventListener("click", ({ target }) => {
+  document.body.toggleAttribute("data-places", Boolean(target.closest("#places")));
+});
+
+/** The back button of the phone. Says if there was something to put away. */
+function goBack() {
+  const menu = document.querySelector(".menu[open], :popover-open");
+  if (menu) closeMenus(), menu.hidePopover?.();
+  else if ("places" in document.body.dataset) document.body.removeAttribute("data-places");
+  else if (byId("dialog").innerHTML) byId("dialog").innerHTML = "";
+  else if (byId("composer").innerHTML) closeWriting();
+  else if (!byId("reader").hidden) send({ do: "back" });
+  else return false;
+  return true;
+}
+
 let clickedAt = { x: 0, y: 0 };
 
 document.addEventListener("click", (event) => {
@@ -370,3 +401,5 @@ function act(what) {
   if (!ids.length && focused) ids.push(Number(focused.dataset.id));
   if (ids.length) send({ do: what, ids });
 }
+
+send({ do: "ready" });

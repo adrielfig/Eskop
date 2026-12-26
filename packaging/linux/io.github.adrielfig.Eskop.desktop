@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Eskop
+GenericName=Email
+GenericName[de]=E-Mail
+GenericName[es]=Correo electrónico
+GenericName[fr]=Messagerie
+GenericName[pt_BR]=E-mail
+GenericName[zh_CN]=电子邮件
+GenericName[ja]=メール
+GenericName[ko]=이메일
+Exec=eskop
+Icon=io.github.adrielfig.Eskop
+Categories=Network;Email;
+StartupWMClass=io.github.adrielfig.Eskop

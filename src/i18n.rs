@@ -1,6 +1,6 @@
 //! Every text the user sees. To add a language, write its block and list it in `LANGUAGES`.
 
-use windows::Win32::Globalization::GetUserDefaultUILanguage;
+use crate::shell;
 
 pub static LANGUAGES: [&Language; 8] =
     [&ENGLISH, &GERMAN, &SPANISH, &FRENCH, &PORTUGUESE, &CHINESE, &JAPANESE, &KOREAN];
@@ -9,10 +9,6 @@ pub static LANGUAGES: [&Language; 8] =
 pub struct Language {
     pub code: &'static str,
     pub name: &'static str,
-    /// The primary language id of Windows, which is the same for every country.
-    windows_id: u16,
-    /// How a day of this year is written, in the format of Windows.
-    pub day_format: &'static str,
 
     pub open: &'static str,
     pub exit: &'static str,
@@ -21,6 +17,7 @@ pub struct Language {
 
     pub write: &'static str,
     pub search: &'static str,
+    pub menu: &'static str,
     pub refresh: &'static str,
     pub settings: &'static str,
     pub inbox: &'static str,
@@ -93,11 +90,15 @@ pub struct Language {
     pub language_auto: &'static str,
     pub notifications: &'static str,
     pub always_show_images: &'static str,
-    pub start_with_windows: &'static str,
+    pub start_with_computer: &'static str,
     pub hardware_acceleration: &'static str,
     pub signature: &'static str,
     pub registration: &'static str,
     pub registration_hint: &'static str,
+    pub auto_update: &'static str,
+    /// Where Eskop cannot install them by itself.
+    pub tell_updates: &'static str,
+    pub update_installed: &'static str,
     pub check_updates: &'static str,
     pub checking_updates: &'static str,
     pub up_to_date: &'static str,
@@ -203,12 +204,13 @@ pub struct Language {
     pub reading_pane: &'static str,
 }
 
-/// The language with this code. For any other code, the language of Windows, or else English.
+/// The language with this code. For any other code, the language of the system, or else English.
 pub fn language(code: &str) -> &'static Language {
-    let windows_id = unsafe { GetUserDefaultUILanguage() } & 0x3ff;
     let by_code = LANGUAGES.into_iter().find(|l| l.code == code);
-    let by_windows = || LANGUAGES.into_iter().find(|l| l.windows_id == windows_id);
-    by_code.or_else(by_windows).unwrap_or(&ENGLISH)
+    let system = shell::language();
+    // Without the country, so that Portuguese from Portugal is found too.
+    let by_system = || LANGUAGES.into_iter().find(|l| system.get(..2) == l.code.get(..2));
+    by_code.or_else(by_system).unwrap_or(&ENGLISH)
 }
 
 /// Puts a value where the text has `{}`.
@@ -219,8 +221,6 @@ pub fn with(text: &str, value: impl std::fmt::Display) -> String {
 static ENGLISH: Language = Language {
     code: "en",
     name: "English",
-    windows_id: 0x09,
-    day_format: "MMM d",
 
     open: "Open",
     exit: "Exit",
@@ -229,6 +229,7 @@ static ENGLISH: Language = Language {
 
     write: "Compose",
     search: "Search mail",
+    menu: "Menu",
     refresh: "Refresh",
     settings: "Settings",
     inbox: "Inbox",
@@ -298,19 +299,22 @@ static ENGLISH: Language = Language {
     exit_question: "You are writing a message. Exit and lose it?",
 
     language: "Language",
-    language_auto: "Automatic (same as Windows)",
+    language_auto: "Automatic (same as the system)",
     notifications: "Notify about new messages",
     always_show_images: "Always show images from the internet",
-    start_with_windows: "Start with Windows",
+    start_with_computer: "Start with the computer",
     hardware_acceleration: "Hardware acceleration (uses more memory; restart Eskop to apply)",
     signature: "Signature",
     registration: "Sign-in with Google and Microsoft",
     registration_hint: "These codes identify the app to Google and Microsoft. The guide in the README shows how to get them for free.",
+    auto_update: "Install updates automatically",
+    tell_updates: "Notify about new versions",
+    update_installed: "Eskop {} was installed and starts the next time you open Eskop.",
     check_updates: "Check for updates",
     checking_updates: "Checking for updates…",
     up_to_date: "You have the latest version.",
     new_version: "Eskop {} is available.",
-    how_to_update: "Download it, exit Eskop and replace the program. Your settings and messages are kept.",
+    how_to_update: "Download it, exit Eskop and put the new version in its place. Your settings and messages are kept.",
     download: "Download",
     save: "Save",
     close: "Close",
@@ -365,7 +369,7 @@ static ENGLISH: Language = Language {
 
     failed: "That did not work: {}",
     save_failed: "Could not save the settings: {}",
-    startup_failed: "Could not change whether Eskop starts with Windows.",
+    startup_failed: "Could not change whether Eskop starts with the computer.",
     launch_failed: "Eskop could not start:\n{}",
 
     labels: "Labels",
@@ -425,8 +429,6 @@ static ENGLISH: Language = Language {
 static GERMAN: Language = Language {
     code: "de",
     name: "Deutsch",
-    windows_id: 0x07,
-    day_format: "d. MMM",
 
     open: "Öffnen",
     exit: "Beenden",
@@ -435,6 +437,7 @@ static GERMAN: Language = Language {
 
     write: "Schreiben",
     search: "E-Mails durchsuchen",
+    menu: "Menü",
     refresh: "Aktualisieren",
     settings: "Einstellungen",
     inbox: "Posteingang",
@@ -504,19 +507,22 @@ static GERMAN: Language = Language {
     exit_question: "Du schreibst gerade eine Nachricht. Beenden und sie verlieren?",
 
     language: "Sprache",
-    language_auto: "Automatisch (wie Windows)",
+    language_auto: "Automatisch (wie das System)",
     notifications: "Über neue Nachrichten benachrichtigen",
     always_show_images: "Bilder aus dem Internet immer anzeigen",
-    start_with_windows: "Mit Windows starten",
+    start_with_computer: "Mit dem Computer starten",
     hardware_acceleration: "Hardwarebeschleunigung (braucht mehr Speicher; gilt nach einem Neustart von Eskop)",
     signature: "Signatur",
     registration: "Anmeldung mit Google und Microsoft",
     registration_hint: "Diese Codes weisen die App bei Google und Microsoft aus. Die Anleitung in der README zeigt, wie du sie kostenlos bekommst.",
+    auto_update: "Updates automatisch installieren",
+    tell_updates: "Über neue Versionen benachrichtigen",
+    update_installed: "Eskop {} wurde installiert und startet, wenn du Eskop das nächste Mal öffnest.",
     check_updates: "Nach Updates suchen",
     checking_updates: "Suche nach Updates…",
     up_to_date: "Du hast die neueste Version.",
     new_version: "Eskop {} ist verfügbar.",
-    how_to_update: "Lade es herunter, beende Eskop und ersetze das Programm. Deine Einstellungen und Nachrichten bleiben erhalten.",
+    how_to_update: "Lade es herunter, beende Eskop und setze die neue Version an seine Stelle. Deine Einstellungen und Nachrichten bleiben erhalten.",
     download: "Herunterladen",
     save: "Speichern",
     close: "Schließen",
@@ -571,7 +577,7 @@ static GERMAN: Language = Language {
 
     failed: "Das hat nicht geklappt: {}",
     save_failed: "Die Einstellungen konnten nicht gespeichert werden: {}",
-    startup_failed: "Der Start mit Windows konnte nicht geändert werden.",
+    startup_failed: "Der Start mit dem Computer konnte nicht geändert werden.",
     launch_failed: "Eskop konnte nicht gestartet werden:\n{}",
 
     labels: "Labels",
@@ -631,8 +637,6 @@ static GERMAN: Language = Language {
 static SPANISH: Language = Language {
     code: "es",
     name: "Español",
-    windows_id: 0x0a,
-    day_format: "d MMM",
 
     open: "Abrir",
     exit: "Salir",
@@ -641,6 +645,7 @@ static SPANISH: Language = Language {
 
     write: "Redactar",
     search: "Buscar correo",
+    menu: "Menú",
     refresh: "Actualizar",
     settings: "Configuración",
     inbox: "Recibidos",
@@ -710,19 +715,22 @@ static SPANISH: Language = Language {
     exit_question: "Estás escribiendo un mensaje. ¿Salir y perderlo?",
 
     language: "Idioma",
-    language_auto: "Automático (igual que Windows)",
+    language_auto: "Automático (igual que el sistema)",
     notifications: "Avisar de los mensajes nuevos",
     always_show_images: "Mostrar siempre las imágenes de internet",
-    start_with_windows: "Iniciar con Windows",
+    start_with_computer: "Iniciar con el ordenador",
     hardware_acceleration: "Aceleración por hardware (usa más memoria; reinicia Eskop para aplicarla)",
     signature: "Firma",
     registration: "Inicio de sesión con Google y Microsoft",
     registration_hint: "Estos códigos identifican la aplicación ante Google y Microsoft. La guía del README explica cómo obtenerlos gratis.",
+    auto_update: "Instalar las actualizaciones automáticamente",
+    tell_updates: "Avisar de las versiones nuevas",
+    update_installed: "Eskop {} está instalado y se usará la próxima vez que abras Eskop.",
     check_updates: "Buscar actualizaciones",
     checking_updates: "Buscando actualizaciones…",
     up_to_date: "Tienes la última versión.",
     new_version: "Eskop {} está disponible.",
-    how_to_update: "Descárgalo, cierra Eskop por completo y reemplaza el programa. Tu configuración y tus mensajes se conservan.",
+    how_to_update: "Descárgalo, cierra Eskop por completo y pon la nueva versión en su lugar. Tu configuración y tus mensajes se conservan.",
     download: "Descargar",
     save: "Guardar",
     close: "Cerrar",
@@ -777,7 +785,7 @@ static SPANISH: Language = Language {
 
     failed: "No funcionó: {}",
     save_failed: "No se pudo guardar la configuración: {}",
-    startup_failed: "No se pudo cambiar el inicio con Windows.",
+    startup_failed: "No se pudo cambiar el inicio con el ordenador.",
     launch_failed: "Eskop no se pudo iniciar:\n{}",
 
     labels: "Etiquetas",
@@ -837,8 +845,6 @@ static SPANISH: Language = Language {
 static FRENCH: Language = Language {
     code: "fr",
     name: "Français",
-    windows_id: 0x0c,
-    day_format: "d MMM",
 
     open: "Ouvrir",
     exit: "Quitter",
@@ -847,6 +853,7 @@ static FRENCH: Language = Language {
 
     write: "Nouveau message",
     search: "Rechercher dans les messages",
+    menu: "Menu",
     refresh: "Actualiser",
     settings: "Paramètres",
     inbox: "Boîte de réception",
@@ -916,19 +923,22 @@ static FRENCH: Language = Language {
     exit_question: "Vous êtes en train d'écrire un message. Quitter et le perdre ?",
 
     language: "Langue",
-    language_auto: "Automatique (comme Windows)",
+    language_auto: "Automatique (comme le système)",
     notifications: "Signaler les nouveaux messages",
     always_show_images: "Toujours afficher les images venant d'Internet",
-    start_with_windows: "Démarrer avec Windows",
+    start_with_computer: "Démarrer avec l'ordinateur",
     hardware_acceleration: "Accélération matérielle (utilise plus de mémoire ; redémarrez Eskop pour l'appliquer)",
     signature: "Signature",
     registration: "Connexion avec Google et Microsoft",
     registration_hint: "Ces codes identifient l'application auprès de Google et Microsoft. Le guide du README explique comment les obtenir gratuitement.",
+    auto_update: "Installer les mises à jour automatiquement",
+    tell_updates: "Signaler les nouvelles versions",
+    update_installed: "Eskop {} est installé et sera utilisé à la prochaine ouverture d'Eskop.",
     check_updates: "Rechercher des mises à jour",
     checking_updates: "Recherche de mises à jour…",
     up_to_date: "Vous avez la dernière version.",
     new_version: "Eskop {} est disponible.",
-    how_to_update: "Téléchargez-le, quittez Eskop et remplacez le programme. Vos paramètres et vos messages sont conservés.",
+    how_to_update: "Téléchargez-le, quittez Eskop et mettez la nouvelle version à sa place. Vos paramètres et vos messages sont conservés.",
     download: "Télécharger",
     save: "Enregistrer",
     close: "Fermer",
@@ -983,7 +993,7 @@ static FRENCH: Language = Language {
 
     failed: "Cela n'a pas fonctionné : {}",
     save_failed: "Impossible d'enregistrer les paramètres : {}",
-    startup_failed: "Impossible de modifier le démarrage avec Windows.",
+    startup_failed: "Impossible de modifier le démarrage avec l'ordinateur.",
     launch_failed: "Impossible de démarrer Eskop :\n{}",
 
     labels: "Libellés",
@@ -1043,8 +1053,6 @@ static FRENCH: Language = Language {
 static PORTUGUESE: Language = Language {
     code: "pt-BR",
     name: "Português (Brasil)",
-    windows_id: 0x16,
-    day_format: "d 'de' MMM",
 
     open: "Abrir",
     exit: "Sair",
@@ -1053,6 +1061,7 @@ static PORTUGUESE: Language = Language {
 
     write: "Escrever",
     search: "Pesquisar e-mails",
+    menu: "Menu",
     refresh: "Atualizar",
     settings: "Configurações",
     inbox: "Caixa de entrada",
@@ -1122,19 +1131,22 @@ static PORTUGUESE: Language = Language {
     exit_question: "Você está escrevendo uma mensagem. Sair e perdê-la?",
 
     language: "Idioma",
-    language_auto: "Automático (igual ao Windows)",
+    language_auto: "Automático (igual ao sistema)",
     notifications: "Avisar sobre novas mensagens",
     always_show_images: "Sempre mostrar imagens da internet",
-    start_with_windows: "Iniciar com o Windows",
+    start_with_computer: "Iniciar com o computador",
     hardware_acceleration: "Aceleração de vídeo (usa mais memória; reinicie o Eskop para aplicar)",
     signature: "Assinatura",
     registration: "Login com Google e Microsoft",
     registration_hint: "Estes códigos identificam o aplicativo para o Google e a Microsoft. O guia no README mostra como consegui-los de graça.",
+    auto_update: "Instalar atualizações automaticamente",
+    tell_updates: "Avisar sobre novas versões",
+    update_installed: "O Eskop {} foi instalado e começa a valer na próxima vez que você abrir o Eskop.",
     check_updates: "Buscar atualizações",
     checking_updates: "Buscando atualizações…",
     up_to_date: "Você tem a versão mais recente.",
     new_version: "O Eskop {} está disponível.",
-    how_to_update: "Baixe, saia do Eskop e substitua o programa. Suas configurações e mensagens são mantidas.",
+    how_to_update: "Baixe, saia do Eskop e coloque a nova versão no lugar. Suas configurações e mensagens são mantidas.",
     download: "Baixar",
     save: "Salvar",
     close: "Fechar",
@@ -1189,7 +1201,7 @@ static PORTUGUESE: Language = Language {
 
     failed: "Não funcionou: {}",
     save_failed: "Não foi possível salvar as configurações: {}",
-    startup_failed: "Não foi possível mudar o início com o Windows.",
+    startup_failed: "Não foi possível mudar o início com o computador.",
     launch_failed: "Não foi possível iniciar o Eskop:\n{}",
 
     labels: "Marcadores",
@@ -1249,8 +1261,6 @@ static PORTUGUESE: Language = Language {
 static CHINESE: Language = Language {
     code: "zh-CN",
     name: "简体中文",
-    windows_id: 0x04,
-    day_format: "M月d日",
 
     open: "打开",
     exit: "退出",
@@ -1259,6 +1269,7 @@ static CHINESE: Language = Language {
 
     write: "写邮件",
     search: "搜索邮件",
+    menu: "菜单",
     refresh: "刷新",
     settings: "设置",
     inbox: "收件箱",
@@ -1328,19 +1339,22 @@ static CHINESE: Language = Language {
     exit_question: "您正在写邮件。要退出并放弃它吗？",
 
     language: "语言",
-    language_auto: "自动（与 Windows 相同）",
+    language_auto: "自动（与系统相同）",
     notifications: "收到新邮件时通知",
     always_show_images: "始终显示来自互联网的图片",
-    start_with_windows: "随 Windows 启动",
+    start_with_computer: "开机时启动",
     hardware_acceleration: "硬件加速（占用更多内存，重启 Eskop 后生效）",
     signature: "签名",
     registration: "使用 Google 和 Microsoft 登录",
     registration_hint: "这些代码用于向 Google 和 Microsoft 标识本应用。README 中的指南介绍了如何免费获取。",
+    auto_update: "自动安装更新",
+    tell_updates: "有新版本时通知",
+    update_installed: "Eskop {} 已安装，下次打开 Eskop 时生效。",
     check_updates: "检查更新",
     checking_updates: "正在检查更新…",
     up_to_date: "已是最新版本。",
     new_version: "Eskop {} 已发布。",
-    how_to_update: "下载后退出 Eskop，再替换程序。设置和邮件都会保留。",
+    how_to_update: "下载后退出 Eskop，再换成新版本。设置和邮件都会保留。",
     download: "下载",
     save: "保存",
     close: "关闭",
@@ -1395,7 +1409,7 @@ static CHINESE: Language = Language {
 
     failed: "操作失败：{}",
     save_failed: "无法保存设置：{}",
-    startup_failed: "无法更改随 Windows 启动的设置。",
+    startup_failed: "无法更改开机时启动的设置。",
     launch_failed: "无法启动 Eskop：\n{}",
 
     labels: "标签",
@@ -1455,8 +1469,6 @@ static CHINESE: Language = Language {
 static JAPANESE: Language = Language {
     code: "ja",
     name: "日本語",
-    windows_id: 0x11,
-    day_format: "M月d日",
 
     open: "開く",
     exit: "終了",
@@ -1465,6 +1477,7 @@ static JAPANESE: Language = Language {
 
     write: "作成",
     search: "メールを検索",
+    menu: "メニュー",
     refresh: "更新",
     settings: "設定",
     inbox: "受信トレイ",
@@ -1534,19 +1547,22 @@ static JAPANESE: Language = Language {
     exit_question: "メッセージを作成中です。破棄して終了しますか?",
 
     language: "言語",
-    language_auto: "自動（Windows と同じ）",
+    language_auto: "自動（システムと同じ）",
     notifications: "新着メールを通知する",
     always_show_images: "インターネット上の画像を常に表示する",
-    start_with_windows: "Windows と同時に起動する",
+    start_with_computer: "パソコンの起動時に開始する",
     hardware_acceleration: "ハードウェアアクセラレーション（メモリ使用量が増えます。Eskop の再起動後に有効）",
     signature: "署名",
     registration: "Google と Microsoft でのログイン",
     registration_hint: "これらのコードは、Google と Microsoft に対してこのアプリを識別するものです。無料での取得方法は README のガイドにあります。",
+    auto_update: "更新を自動でインストールする",
+    tell_updates: "新しいバージョンを通知する",
+    update_installed: "Eskop {} をインストールしました。次に Eskop を開いたときから使われます。",
     check_updates: "更新を確認",
     checking_updates: "更新を確認中…",
     up_to_date: "最新バージョンです。",
     new_version: "Eskop {} が公開されています。",
-    how_to_update: "ダウンロードして Eskop を終了し、プログラムを置き換えてください。設定とメールはそのまま残ります。",
+    how_to_update: "ダウンロードして Eskop を終了し、新しいバージョンに入れ替えてください。設定とメールはそのまま残ります。",
     download: "ダウンロード",
     save: "保存",
     close: "閉じる",
@@ -1601,7 +1617,7 @@ static JAPANESE: Language = Language {
 
     failed: "うまくいきませんでした: {}",
     save_failed: "設定を保存できませんでした: {}",
-    startup_failed: "Windows と同時に起動する設定を変更できませんでした。",
+    startup_failed: "パソコンの起動時に開始する設定を変更できませんでした。",
     launch_failed: "Eskop を起動できませんでした:\n{}",
 
     labels: "ラベル",
@@ -1661,8 +1677,6 @@ static JAPANESE: Language = Language {
 static KOREAN: Language = Language {
     code: "ko",
     name: "한국어",
-    windows_id: 0x12,
-    day_format: "M월 d일",
 
     open: "열기",
     exit: "종료",
@@ -1671,6 +1685,7 @@ static KOREAN: Language = Language {
 
     write: "편지쓰기",
     search: "메일 검색",
+    menu: "메뉴",
     refresh: "새로고침",
     settings: "설정",
     inbox: "받은편지함",
@@ -1740,19 +1755,22 @@ static KOREAN: Language = Language {
     exit_question: "메일을 작성 중입니다. 저장하지 않고 종료할까요?",
 
     language: "언어",
-    language_auto: "자동(Windows와 동일)",
+    language_auto: "자동(시스템과 동일)",
     notifications: "새 메일 알림",
     always_show_images: "인터넷 이미지 항상 표시",
-    start_with_windows: "Windows 시작 시 실행",
+    start_with_computer: "컴퓨터 시작 시 실행",
     hardware_acceleration: "하드웨어 가속(메모리를 더 사용하며 Eskop을 다시 시작하면 적용됨)",
     signature: "서명",
     registration: "Google 및 Microsoft 로그인",
     registration_hint: "이 코드는 Google과 Microsoft에 앱을 식별해 줍니다. 무료로 받는 방법은 README의 안내에 있습니다.",
+    auto_update: "업데이트 자동 설치",
+    tell_updates: "새 버전 알림",
+    update_installed: "Eskop {} 버전이 설치되었습니다. 다음에 Eskop을 열 때부터 적용됩니다.",
     check_updates: "업데이트 확인",
     checking_updates: "업데이트 확인 중…",
     up_to_date: "최신 버전입니다.",
     new_version: "Eskop {} 버전이 나왔습니다.",
-    how_to_update: "내려받은 뒤 Eskop을 종료하고 프로그램을 바꿔 주세요. 설정과 메일은 그대로 유지됩니다.",
+    how_to_update: "내려받은 뒤 Eskop을 종료하고 새 버전으로 바꿔 주세요. 설정과 메일은 그대로 유지됩니다.",
     download: "다운로드",
     save: "저장",
     close: "닫기",
@@ -1807,7 +1825,7 @@ static KOREAN: Language = Language {
 
     failed: "실패했습니다: {}",
     save_failed: "설정을 저장할 수 없습니다: {}",
-    startup_failed: "Windows 시작 시 실행 설정을 변경할 수 없습니다.",
+    startup_failed: "컴퓨터 시작 시 실행 설정을 변경할 수 없습니다.",
     launch_failed: "Eskop을 시작할 수 없습니다:\n{}",
 
     labels: "라벨",

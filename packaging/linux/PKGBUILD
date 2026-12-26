@@ -1,0 +1,13 @@
+pkgname=eskop
+pkgver=$VERSION
+pkgrel=1
+pkgdesc='Light email app for Gmail, Outlook, Hotmail and your own domain'
+arch=(x86_64)
+url=https://github.com/adrielfig/Eskop
+license=(MIT)
+options=(!strip !debug)
+depends=(gtk3 webkit2gtk-4.1 xdg-utils)
+
+package() {
+  cp -a "$FILES/." "$pkgdir"
+}

@@ -1,10 +1,10 @@
 //! Reads messages: what the list shows, the page with the text, and the files inside.
 
 use crate::date;
+use crate::shell;
 use mail_parser::decoders::html::html_to_text;
 use mail_parser::{Address, Message, MessageParser, MessagePart, MimeHeaders, PartType};
 use std::borrow::Cow;
-use windows::Win32::Globalization::{FoldStringW, MAP_COMPOSITE};
 
 const PREVIEW_CHARS: usize = 160;
 const SEARCH_CHARS: usize = 8_000;
@@ -120,18 +120,9 @@ fn is_invisible(c: char) -> bool {
 
 /// Lowercase and without accents, so that a search finds every way of writing a word.
 pub fn fold(text: &str) -> String {
-    let wide: Vec<u16> = text.encode_utf16().collect();
-    if wide.is_empty() {
-        return String::new();
-    }
-    let mut folded = vec![0u16; wide.len() * 4];
-    let length = unsafe { FoldStringW(MAP_COMPOSITE, &wide, Some(&mut folded)) } as usize;
-    let folded = if length == 0 { &wide } else { &folded[..length] };
-    String::from_utf16_lossy(folded)
-        .chars()
-        .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
-        .collect::<String>()
-        .to_lowercase()
+    let letters = shell::decompose(text);
+    let letters = letters.chars().filter(|c| !('\u{300}'..='\u{36f}').contains(c));
+    letters.collect::<String>().to_lowercase()
 }
 
 /// The files of a message, without the images that are shown in the text.
