@@ -22,6 +22,7 @@ for target in ${TARGETS:-aarch64-linux-android x86_64-linux-android}; do
   export "CARGO_TARGET_${name}_LINKER=$clang/$target$least-clang$cmd"
   export "CC_$(echo "$target" | tr - _)=$clang/$target$least-clang$cmd"
   export "AR_$(echo "$target" | tr - _)=$clang/llvm-ar"
+  export "RANLIB_$(echo "$target" | tr - _)=$clang/llvm-ranlib"
   cargo rustc --locked --release --lib --crate-type cdylib --target "$target"
   case $target in aarch64*) abi=arm64-v8a ;; *) abi=x86_64 ;; esac
   mkdir -p "$work/lib/$abi"
